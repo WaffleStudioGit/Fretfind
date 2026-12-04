@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Syne } from "next/font/google";
 import { SiteNav } from "@/components/SiteNav";
 import { ThemeScript } from "@/components/ThemeScript";
-import { getIdentity } from "../../cursor/identity";
-import { headers } from "next/headers";
 import "./globals.css";
 
 const display = Syne({
@@ -25,9 +23,9 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Fretfind — guitar & bass tabs",
+  title: "Fretfind — guitar tabs",
   description:
-    "Search guitar and bass tabs and chords, view practice sheets with diagrams, and save favorites.",
+    "Search guitar tabs and chords, view practice tabs with real fret numbers and diagrams, and save favorites.",
   applicationName: "Fretfind",
   manifest: "/manifest.webmanifest",
   themeColor: "#282828",
@@ -47,17 +45,11 @@ export const metadata: Metadata = {
   },
 };
 
-export const dynamic = "force-dynamic";
-
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const h = await headers();
-  const identity = await getIdentity(h);
-  const viewerName = identity.verified ? identity.name || identity.email : null;
-
   return (
     <html lang="en" data-theme="gruvbox-dark" suppressHydrationWarning>
       <head>
@@ -66,15 +58,15 @@ export default async function RootLayout({
       <body
         className={`${display.variable} ${body.variable} ${mono.variable} antialiased`}
       >
-        <SiteNav viewerName={viewerName} />
+        <SiteNav viewerName={null} />
         <main>{children}</main>
-        <footer className="mx-auto mt-16 max-w-6xl border-t border-[var(--border)] px-4 py-8 text-xs text-[var(--fg-dim)]">
+        <footer className="mx-auto mt-16 max-w-6xl border-t border-[var(--border)] px-4 py-8 text-xs text-[var(--fg-dim)] print:hidden">
           <p>
-            Fretfind is an independent guitar &amp; bass practice app. Not
-            affiliated with Ultimate Guitar or Songsterr. Search uses Songsterr’s
-            public song API (guitar/bass tracks only) when available; chord
-            fingerings from the open <code>@tombatossals/chords-db</code> guitar
-            database.
+            Fretfind is an independent guitar practice app. Not affiliated with
+            Ultimate Guitar or Songsterr. Search uses Songsterr’s public song API via
+            a PHP proxy when available; practice tabs are Fretfind-authored from
+            metadata + open chord fingerings. On-tab tools: transpose, metronome, tab
+            size, print. Press <kbd>?</kbd> for shortcuts.
           </p>
         </footer>
       </body>

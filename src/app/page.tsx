@@ -15,22 +15,22 @@ export default function HomePage() {
             <BrandMark size="hero" />
           </div>
           <p className="hero-sub mt-5 max-w-xl text-base text-[var(--fg-dim)] md:text-lg">
-            Guitar and bass tabs &amp; chords — clean diagrams, readable practice
-            sheets, and a saved list for the songs you are learning.
+            Guitar tabs &amp; chords — readable practice tabs with real fret
+            numbers, chord diagrams, and a saved list for songs you are learning.
           </p>
           <div className="hero-search mt-8">
-            <SearchForm large autoFocus />
+            <SearchForm large autoFocus showRecent />
           </div>
           <div className="mt-5 flex flex-wrap gap-3 text-sm text-[var(--fg-dim)]">
-            <Link className="text-[var(--accent)] hover:underline" href="/search?q=metallica">
+            <Link className="text-[var(--accent)] hover:underline" href="/search/?q=metallica">
               Try “metallica”
             </Link>
             <span aria-hidden>·</span>
-            <Link className="hover:underline" href="/chords">
+            <Link className="hover:underline" href="/chords/">
               Browse chord library
             </Link>
             <span aria-hidden>·</span>
-            <Link className="hover:underline" href="/saved">
+            <Link className="hover:underline" href="/saved/">
               My tabs
             </Link>
           </div>
@@ -47,7 +47,7 @@ export default function HomePage() {
               Original Fretfind samples — always available offline from the demo catalog.
             </p>
           </div>
-          <Link href="/search" className="text-sm text-[var(--aqua)] hover:underline">
+          <Link href="/search/" className="text-sm text-[var(--aqua)] hover:underline">
             See all search
           </Link>
         </div>
@@ -55,7 +55,7 @@ export default function HomePage() {
           {featured.map((item) => (
             <li key={item.id}>
               <Link
-                href={`/tab/${item.id}`}
+                href={`/tab/?id=${encodeURIComponent(item.id)}`}
                 className="block rounded-md border border-[var(--border-strong)] bg-[var(--bg-raised)] px-4 py-4 shadow-[var(--shadow)] transition hover:border-[var(--accent)]"
               >
                 <div className="font-medium text-[var(--fg)]">{item.title}</div>

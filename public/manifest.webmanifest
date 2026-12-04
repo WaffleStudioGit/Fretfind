@@ -1,7 +1,7 @@
 {
   "name": "Fretfind",
   "short_name": "Fretfind",
-  "description": "Guitar and bass tabs & chords",
+  "description": "Guitar tabs & chords",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#282828",

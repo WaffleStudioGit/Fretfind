@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { isSaved, removeSavedTab, saveTab } from "@/lib/local-saves";
 
 type Props = {
   songId: string;
@@ -23,23 +24,19 @@ export function SaveTabButton({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function toggle() {
+  useEffect(() => {
+    setSaved(initiallySaved || isSaved(songId));
+  }, [initiallySaved, songId]);
+
+  function toggle() {
     setBusy(true);
     setError(null);
     try {
       if (saved) {
-        const res = await fetch(`/api/saved?songId=${encodeURIComponent(songId)}`, {
-          method: "DELETE",
-        });
-        if (!res.ok) throw new Error("Could not remove");
+        removeSavedTab(songId);
         setSaved(false);
       } else {
-        const res = await fetch("/api/saved", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ songId, title, artist, source, tabType }),
-        });
-        if (!res.ok) throw new Error("Could not save");
+        saveTab({ songId, title, artist, source, tabType });
         setSaved(true);
       }
     } catch {

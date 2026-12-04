@@ -4,7 +4,6 @@ import type { InstrumentFilter } from "@/lib/instruments";
 const FILTERS: { id: InstrumentFilter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "guitar", label: "Guitar" },
-  { id: "bass", label: "Bass" },
   { id: "chords", label: "Chords" },
   { id: "demo", label: "Sample" },
 ];
@@ -21,7 +20,7 @@ export function SearchFilters({ query, active }: Props) {
         const params = new URLSearchParams();
         if (query) params.set("q", query);
         if (chip.id !== "all") params.set("instrument", chip.id);
-        const href = params.toString() ? `/search?${params}` : "/search";
+        const href = params.toString() ? `/search/?${params}` : "/search/";
         const selected = active === chip.id;
         return (
           <Link
