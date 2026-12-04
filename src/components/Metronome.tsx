@@ -65,30 +65,30 @@ export function Metronome({ className = "" }: Props) {
   }, []);
 
   return (
-    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
-      <span className="text-xs uppercase tracking-wide text-[var(--fg-dim)]">Metronome</span>
+    <div className={`flex flex-wrap items-center gap-1.5 ${className}`}>
+      <span className="toolbar-label">Metro</span>
       <button
         type="button"
-        className="tool-btn"
+        className="tool-btn tool-btn-sm"
         onClick={() => setBpm((v) => Math.max(40, v - 5))}
         aria-label="Slower"
       >
         −5
       </button>
-      <label className="inline-flex items-center gap-1 text-sm tabular-nums text-[var(--fg)]">
+      <label className="inline-flex items-center gap-1 text-xs tabular-nums text-[var(--fg)]">
         <input
           type="number"
           min={40}
           max={240}
           value={bpm}
           onChange={(e) => setBpm(Math.min(240, Math.max(40, Number(e.target.value) || 40)))}
-          className="w-14 rounded border border-[var(--border)] bg-[var(--bg-raised)] px-1.5 py-1 text-center text-sm"
+          className="w-12 rounded border border-[var(--border)] bg-[var(--bg-raised)] px-1 py-0.5 text-center text-xs"
         />
         BPM
       </label>
       <button
         type="button"
-        className="tool-btn"
+        className="tool-btn tool-btn-sm"
         onClick={() => setBpm((v) => Math.min(240, v + 5))}
         aria-label="Faster"
       >
@@ -97,16 +97,16 @@ export function Metronome({ className = "" }: Props) {
       <button
         type="button"
         data-metro-toggle
-        className={`tool-btn ${running ? "tool-btn-active" : ""}`}
+        className={`tool-btn tool-btn-sm ${running ? "tool-btn-active" : ""}`}
         onClick={() => setRunning((v) => !v)}
       >
         {running ? "Stop" : "Start"}
       </button>
-      <span className="flex gap-1" aria-hidden>
+      <span className="ml-0.5 flex gap-1" aria-hidden>
         {[0, 1, 2, 3].map((i) => (
           <span
             key={i}
-            className={`h-2 w-2 rounded-full ${
+            className={`h-1.5 w-1.5 rounded-full ${
               running && beat === i ? "bg-[var(--accent)]" : "bg-[var(--border-strong)]"
             }`}
           />

@@ -62,11 +62,10 @@ export default function RootLayout({
         <main>{children}</main>
         <footer className="mx-auto mt-16 max-w-6xl border-t border-[var(--border)] px-4 py-8 text-xs text-[var(--fg-dim)] print:hidden">
           <p>
-            Fretfind is an independent guitar practice app. Not affiliated with
-            Ultimate Guitar or Songsterr. Search uses Songsterr’s public song API via
-            a PHP proxy when available; practice tabs are Fretfind-authored from
-            metadata + open chord fingerings. On-tab tools: transpose, metronome, tab
-            size, print. Press <kbd>?</kbd> for shortcuts.
+            Fretfind — solo guitar practice. Songsterr metadata via PHP proxy;
+            tabs authored from open chord fingerings. Tools: transpose, capo,
+            metronome, tuning tones, auto-scroll, print. Press <kbd>?</kbd> for
+            shortcuts.
           </p>
         </footer>
       </body>
