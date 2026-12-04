@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "env -u DATABASE_URL next dev -H 127.0.0.1 -p 3000",
-    "build": "next build && node scripts/migrate.mjs",
+    "build": "next build",
+    "build:static": "next build",
     "start": "next start",
     "lint": "eslint"
   },

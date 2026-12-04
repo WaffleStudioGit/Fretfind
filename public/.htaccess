@@ -1,0 +1,20 @@
+DirectoryIndex index.html index.php
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Keep real files and directories (static assets, PHP API, exported pages).
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Pretty tab URLs → static tab shell with query id.
+  RewriteRule ^tab/([^/]+)/?$ /tab/index.html?id=$1 [L,QSA]
+
+  # Next trailingSlash folders without an explicit index hit.
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.*)$ $1.html [L]
+</IfModule>

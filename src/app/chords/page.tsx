@@ -1,17 +1,20 @@
+"use client";
+
+import { FormEvent, useMemo, useState } from "react";
+import Link from "next/link";
 import { ChordDiagram } from "@/components/ChordDiagram";
 import { chordDbStats, searchChords } from "@/lib/chords";
-import Link from "next/link";
 
-export const dynamic = "force-dynamic";
-
-type Props = {
-  searchParams: Promise<{ q?: string }>;
-};
-
-export default async function ChordsPage({ searchParams }: Props) {
-  const { q = "" } = await searchParams;
-  const chords = searchChords(q, 48);
+export default function ChordsPage() {
+  const [query, setQuery] = useState("");
+  const [applied, setApplied] = useState("");
+  const chords = useMemo(() => searchChords(applied, 48), [applied]);
   const stats = chordDbStats();
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setApplied(query.trim());
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -21,10 +24,11 @@ export default async function ChordsPage({ searchParams }: Props) {
       <p className="mt-1 text-sm text-[var(--fg-dim)]">
         {stats.voicings.toLocaleString()} chord qualities ·{" "}
         {stats.positions.toLocaleString()} fingerings from open chords-db.
-        Guitar voicings for chord practice — Fretfind is guitar-only.
+        Fretfind is guitar only — this library covers guitar voicings for chord
+        practice.
       </p>
 
-      <form className="mt-6 max-w-md">
+      <form className="mt-6 max-w-md" onSubmit={onSubmit}>
         <label className="sr-only" htmlFor="chord-q">
           Filter chords
         </label>
@@ -32,7 +36,8 @@ export default async function ChordsPage({ searchParams }: Props) {
           <input
             id="chord-q"
             name="q"
-            defaultValue={q}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter e.g. maj7, Am, F#"
             className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm outline-none"
           />
@@ -62,7 +67,7 @@ export default async function ChordsPage({ searchParams }: Props) {
 
       <p className="mt-8 text-sm text-[var(--fg-dim)]">
         Need a song?{" "}
-        <Link href="/search" className="text-[var(--aqua)] hover:underline">
+        <Link href="/search/" className="text-[var(--aqua)] hover:underline">
           Search tabs
         </Link>
       </p>

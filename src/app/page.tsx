@@ -55,7 +55,7 @@ export default function HomePage() {
           {featured.map((item) => (
             <li key={item.id}>
               <Link
-                href={`/tab/${item.id}`}
+                href={`/tab/?id=${encodeURIComponent(item.id)}`}
                 className="block rounded-md border border-[var(--border-strong)] bg-[var(--bg-raised)] px-4 py-4 shadow-[var(--shadow)] transition hover:border-[var(--accent)]"
               >
                 <div className="font-medium text-[var(--fg)]">{item.title}</div>

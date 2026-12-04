@@ -8,11 +8,6 @@ import {
 } from "./instruments";
 import { buildPracticeSections } from "./practice-tabs";
 
-const SONGSTERR_SEARCH = "https://www.songsterr.com/api/songs";
-const SONGSTERR_SONG = "https://www.songsterr.com/api/song";
-const UA =
-  "Fretfind/1.0 (+https://github.com/WaffleStudioGit/Fretfind; non-commercial practice client)";
-
 type SongsterrTrack = {
   name?: string;
   instrument?: string;
@@ -76,7 +71,6 @@ function primaryTrack(song: SongsterrSong): SongsterrTrack | undefined {
     const preferred = song.tracks[preferredIdx];
     if (isGuitarTrack(preferred.instrument)) return preferred;
   }
-  // Prefer highest-viewed guitar track.
   return [...tracks].sort((a, b) => (b.views ?? 0) - (a.views ?? 0))[0];
 }
 
@@ -96,11 +90,26 @@ function practiceChordsFor(title: string, artist: string): string[] {
   return ["G", "D", "Em", "C", "Am", "F"];
 }
 
+/** Browser uses PHP proxy (CORS); Node/SSR can hit Songsterr directly. */
+function songsterrUrl(
+  kind: "songs" | "song",
+  params: Record<string, string>,
+): string {
+  const inBrowser = typeof window !== "undefined";
+  if (inBrowser) {
+    const qs = new URLSearchParams({ endpoint: kind, ...params });
+    return `/api/songsterr.php?${qs.toString()}`;
+  }
+  if (kind === "songs") {
+    return `https://www.songsterr.com/api/songs?pattern=${encodeURIComponent(params.pattern ?? "")}&size=${params.size ?? "40"}`;
+  }
+  return `https://www.songsterr.com/api/song/${encodeURIComponent(params.id ?? "")}`;
+}
+
 async function fetchJson<T>(url: string): Promise<T | null> {
   try {
     const res = await fetch(url, {
-      headers: { "user-agent": UA, accept: "application/json" },
-      next: { revalidate: 300 },
+      headers: { accept: "application/json" },
     });
     if (!res.ok) return null;
     return (await res.json()) as T;
@@ -110,14 +119,16 @@ async function fetchJson<T>(url: string): Promise<T | null> {
 }
 
 export function forceMock(): boolean {
-  return process.env.FRETFIND_FORCE_MOCK === "1";
+  if (typeof process !== "undefined" && process.env?.FRETFIND_FORCE_MOCK === "1") {
+    return true;
+  }
+  return false;
 }
 
 function applyFilter(
   results: SearchResult[],
   filter: InstrumentFilter,
 ): SearchResult[] {
-  // Always drop any residual bass-tagged demos.
   const guitarish = results.filter(
     (r) => r.tabTypes.includes("guitar") || r.tabTypes.includes("chords"),
   );
@@ -166,8 +177,9 @@ export async function searchTabs(
     };
   }
 
-  const url = `${SONGSTERR_SEARCH}?pattern=${encodeURIComponent(q)}&size=40`;
-  const data = await fetchJson<SongsterrSong[]>(url);
+  const data = await fetchJson<SongsterrSong[]>(
+    songsterrUrl("songs", { pattern: q, size: "40" }),
+  );
 
   if (!data || !Array.isArray(data)) {
     return {
@@ -202,7 +214,7 @@ export async function searchTabs(
     mode: "live",
     filter,
     notice:
-      "Guitar results from Songsterr’s public song API, plus Fretfind practice tabs.",
+      "Guitar results from Songsterr’s public song API (via PHP proxy on static host), plus Fretfind practice tabs.",
   };
 }
 
@@ -220,9 +232,7 @@ export async function getTab(id: string): Promise<TabDetail | null> {
 
   if (forceMock()) return null;
 
-  const song = await fetchJson<SongsterrSong>(
-    `${SONGSTERR_SONG}/${encodeURIComponent(id)}`,
-  );
+  const song = await fetchJson<SongsterrSong>(songsterrUrl("song", { id }));
   if (!song || !song.songId) return null;
   if (!songHasGuitar(song.tracks)) return null;
 

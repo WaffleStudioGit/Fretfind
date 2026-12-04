@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Syne } from "next/font/google";
 import { SiteNav } from "@/components/SiteNav";
 import { ThemeScript } from "@/components/ThemeScript";
-import { getIdentity } from "../../cursor/identity";
-import { headers } from "next/headers";
 import "./globals.css";
 
 const display = Syne({
@@ -47,17 +45,11 @@ export const metadata: Metadata = {
   },
 };
 
-export const dynamic = "force-dynamic";
-
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const h = await headers();
-  const identity = await getIdentity(h);
-  const viewerName = identity.verified ? identity.name || identity.email : null;
-
   return (
     <html lang="en" data-theme="gruvbox-dark" suppressHydrationWarning>
       <head>
@@ -66,15 +58,16 @@ export default async function RootLayout({
       <body
         className={`${display.variable} ${body.variable} ${mono.variable} antialiased`}
       >
-        <SiteNav viewerName={viewerName} />
+        <SiteNav viewerName={null} />
         <main>{children}</main>
         <footer className="mx-auto mt-16 max-w-6xl border-t border-[var(--border)] px-4 py-8 text-xs text-[var(--fg-dim)]">
           <p>
             Fretfind is an independent guitar practice app. Not affiliated with
-            Ultimate Guitar or Songsterr. Search uses Songsterr’s public song API
-            (guitar tracks only) when available; practice tabs are Fretfind-authored
-            from metadata + open chord fingerings (
-            <code>@tombatossals/chords-db</code>).
+            Ultimate Guitar or Songsterr. Static FTP build: search uses Songsterr’s
+            public song API via a small PHP proxy when available; practice tabs are
+            Fretfind-authored from metadata + open chord fingerings (
+            <code>@tombatossals/chords-db</code>). Saves use browser localStorage
+            (no Postgres on this host).
           </p>
         </footer>
       </body>

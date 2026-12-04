@@ -22,7 +22,7 @@ export function SiteNav({ viewerName }: Props) {
             My tabs
           </Link>
           <span className="ml-1 hidden rounded border border-[var(--border)] px-2 py-1 text-xs text-[var(--fg-dim)] sm:inline">
-            {viewerName ? viewerName : "Signed out"}
+            {viewerName ? viewerName : "Local saves"}
           </span>
         </nav>
         <div className="flex shrink-0 items-center gap-2">
