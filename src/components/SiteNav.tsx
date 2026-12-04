@@ -9,8 +9,8 @@ type Props = {
 
 export function SiteNav({ viewerName }: Props) {
   return (
-    <header className="site-header sticky top-0 z-40 w-full max-w-full border-b border-[var(--border)] bg-[var(--bg)]/92 backdrop-blur-md print:hidden">
-      <div className="mx-auto flex w-full min-w-0 max-w-6xl items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+    <header className="site-header sticky top-0 z-40 w-full max-w-full border-b border-[var(--border)] bg-[var(--bg)]/94 backdrop-blur-md print:hidden">
+      <div className="mx-auto flex h-11 w-full min-w-0 max-w-6xl items-center gap-2 px-3 sm:h-12 sm:gap-3 sm:px-4">
         <nav
           className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-sm [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label="Primary"
@@ -25,7 +25,7 @@ export function SiteNav({ viewerName }: Props) {
             My tabs
           </Link>
           {viewerName ? (
-            <span className="ml-1 hidden shrink-0 rounded border border-[var(--border)] px-2 py-1 text-xs text-[var(--fg-dim)] md:inline">
+            <span className="ml-1 hidden shrink-0 rounded border border-[var(--border)] px-2 py-1 text-xs text-[var(--fg-muted)] md:inline">
               {viewerName}
             </span>
           ) : null}
@@ -34,7 +34,7 @@ export function SiteNav({ viewerName }: Props) {
           <ThemeSwitcher />
           <Link
             href="/"
-            className="rounded-md border border-[var(--border)] bg-[var(--bg-soft)]/80 px-2 py-1.5 transition hover:border-[var(--accent)] hover:bg-[var(--bg-raised)] sm:px-2.5"
+            className="rounded-md border border-[var(--border)] bg-[var(--bg-soft)]/80 px-2 py-1 transition hover:border-[var(--accent)] hover:bg-[var(--bg-raised)] sm:px-2.5 sm:py-1.5"
             aria-label="Fretfind home"
           >
             <BrandMark size="sm" />

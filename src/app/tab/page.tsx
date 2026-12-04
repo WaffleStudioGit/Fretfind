@@ -68,8 +68,8 @@ function TabInner() {
 
   return (
     <div>
-      <div className="mx-auto max-w-6xl px-4 pt-4">
-        <Link href="/search/" className="text-sm text-[var(--fg-dim)] hover:text-[var(--aqua)]">
+      <div className="mx-auto max-w-6xl px-3 pt-3 sm:px-4 sm:pt-4">
+        <Link href="/search/" className="text-sm text-[var(--fg-muted)] hover:text-[var(--aqua)]">
           ← Back to search
         </Link>
       </div>

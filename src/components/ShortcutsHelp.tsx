@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 const ROWS: { keys: string; action: string }[] = [
-  { keys: "/", action: "Focus search (from home/search)" },
   { keys: "[  ]", action: "Transpose chords down / up" },
   { keys: "+  −", action: "Larger / smaller tab font" },
   { keys: "M", action: "Start/stop metronome" },
-  { keys: "P", action: "Print / share view" },
+  { keys: "A", action: "Toggle auto-scroll" },
+  { keys: "C", action: "Copy chord progression" },
+  { keys: "P", action: "Print view" },
   { keys: "?", action: "Toggle this help" },
 ];
 
@@ -44,7 +45,7 @@ export function ShortcutsHelp({ open, onClose }: Props) {
           <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold">
             Keyboard shortcuts
           </h2>
-          <button type="button" className="tool-btn" onClick={onClose}>
+          <button type="button" className="tool-btn tool-btn-sm" onClick={onClose}>
             Close
           </button>
         </div>
@@ -57,16 +58,11 @@ export function ShortcutsHelp({ open, onClose }: Props) {
               <kbd className="rounded border border-[var(--border-strong)] bg-[var(--bg-soft)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-xs text-[var(--fg)]">
                 {row.keys}
               </kbd>
-              <span className="text-[var(--fg-dim)]">{row.action}</span>
+              <span className="text-[var(--fg-muted)]">{row.action}</span>
             </li>
           ))}
         </ul>
       </div>
     </div>
   );
-}
-
-export function useShortcutsHelp() {
-  const [open, setOpen] = useState(false);
-  return { open, setOpen, toggle: () => setOpen((v) => !v) };
 }
