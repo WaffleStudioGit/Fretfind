@@ -36,14 +36,15 @@
 
 [data-theme="gruvbox-light"] {
   color-scheme: light;
+  /* Gruvbox light with clearer surface steps + stronger type contrast */
   --bg: #fbf1c7;
-  --bg-soft: #f2e5bc;
-  --bg-raised: #ebdbb2;
-  --bg-deep: #f9f5d7;
-  --fg: #3c3836;
-  --fg-dim: #7c6f64;
-  --border: #d5c4a1;
-  --border-strong: #bdae93;
+  --bg-soft: #ebdbb2;
+  --bg-raised: #fff8df;
+  --bg-deep: #f2e5bc;
+  --fg: #282828;
+  --fg-dim: #504945;
+  --border: #bdae93;
+  --border-strong: #928374;
   --red: #9d0006;
   --green: #79740e;
   --yellow: #b57614;
@@ -53,13 +54,13 @@
   --accent: #d65d0e;
   --accent-hot: #fe8019;
   --purple: #8f3f71;
-  --gray: #928374;
-  --glow-1: rgba(214, 93, 14, 0.14);
-  --glow-2: rgba(66, 123, 88, 0.1);
-  --fret-line: rgba(124, 111, 100, 0.28);
-  --fret-accent-a: rgba(214, 93, 14, 0.35);
-  --fret-accent-b: rgba(66, 123, 88, 0.28);
-  --shadow: 0 12px 40px rgba(60, 56, 54, 0.12);
+  --gray: #7c6f64;
+  --glow-1: rgba(214, 93, 14, 0.2);
+  --glow-2: rgba(66, 123, 88, 0.14);
+  --fret-line: rgba(80, 73, 69, 0.28);
+  --fret-accent-a: rgba(214, 93, 14, 0.42);
+  --fret-accent-b: rgba(66, 123, 88, 0.34);
+  --shadow: 0 14px 44px rgba(40, 40, 40, 0.16);
   --control-fg: #fbf1c7;
 }
 
