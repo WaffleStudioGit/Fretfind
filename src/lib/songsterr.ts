@@ -46,15 +46,28 @@ function guitarTracks(tracks: SongsterrTrack[] | undefined): SongsterrTrack[] {
   return (tracks ?? []).filter((t) => isGuitarTrack(t.instrument));
 }
 
-function mapTracks(tracks: SongsterrTrack[] | undefined): SongTrack[] {
-  return guitarTracks(tracks).map((t) => ({
-    name: t.name ?? t.instrument ?? "Guitar",
-    instrument: t.instrument ?? "Guitar",
-    tuning: t.tuning ?? [64, 59, 55, 50, 45, 40],
-    difficulty: t.difficulty ?? null,
-    views: t.views,
-    hash: t.hash,
-  }));
+/** Collapse Songsterr multi-track metadata into one solo guitar part. */
+function soloGuitarTrack(song: SongsterrSong): SongTrack {
+  const track = primaryTrack(song);
+  return {
+    name: "Solo guitar",
+    instrument: "Guitar",
+    tuning: track?.tuning ?? [64, 59, 55, 50, 45, 40],
+    difficulty: track?.difficulty ?? null,
+    views: track?.views,
+    hash: track?.hash,
+  };
+}
+
+function asSoloGuitarTrack(track: SongTrack | undefined): SongTrack {
+  return {
+    name: "Solo guitar",
+    instrument: "Guitar",
+    tuning: track?.tuning ?? [64, 59, 55, 50, 45, 40],
+    difficulty: track?.difficulty ?? null,
+    views: track?.views,
+    hash: track?.hash,
+  };
 }
 
 function inferTabTypes(song: SongsterrSong): string[] {
@@ -221,12 +234,14 @@ export async function searchTabs(
 export async function getTab(id: string): Promise<TabDetail | null> {
   const demo = getDemoTab(id);
   if (demo) {
+    const guitarish = demo.tracks.filter((t) => isGuitarTrack(t.instrument));
+    const solo = asSoloGuitarTrack(guitarish[0] ?? demo.tracks[0]);
     return {
       ...demo,
       tabTypes: demo.tabTypes.includes("guitar")
-        ? demo.tabTypes
+        ? demo.tabTypes.filter((t) => t !== "bass")
         : ["guitar", ...demo.tabTypes.filter((t) => t !== "tabs" && t !== "bass")],
-      tracks: demo.tracks.filter((t) => isGuitarTrack(t.instrument)),
+      tracks: [solo],
     };
   }
 
@@ -237,9 +252,8 @@ export async function getTab(id: string): Promise<TabDetail | null> {
   if (!songHasGuitar(song.tracks)) return null;
 
   const chords = practiceChordsFor(song.title, song.artist);
-  const tracks = mapTracks(song.tracks);
-  const track = primaryTrack(song);
-  const tuning = formatTuning(track?.tuning ?? [64, 59, 55, 50, 45, 40]);
+  const solo = soloGuitarTrack(song);
+  const tuning = formatTuning(solo.tuning);
   const slugArtist = song.artist.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const slugTitle = song.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
@@ -251,19 +265,19 @@ export async function getTab(id: string): Promise<TabDetail | null> {
     hasChords: Boolean(song.hasChords),
     hasPlayer: Boolean(song.hasPlayer),
     tabTypes: inferTabTypes(song),
-    tracks,
+    tracks: [solo],
     chords,
     sections: buildPracticeSections(
       song.title,
       song.artist,
       chords,
-      track?.name ?? "Guitar",
+      "Solo guitar",
       tuning,
-      track?.difficulty,
+      solo.difficulty,
     ),
     sample: false,
     attribution:
-      "Metadata via Songsterr public JSON API (guitar tracks only). Practice tab authored by Fretfind from metadata + open chord fingerings — not a scraped transcription.",
+      "Metadata via Songsterr public JSON API. Presented as one solo guitar practice sheet (not multi-track lead parts). Practice tab authored by Fretfind from metadata + open chord fingerings — not a scraped transcription.",
     songsterrUrl: `https://www.songsterr.com/a/wsa/${slugArtist}-${slugTitle}-tab-s${song.songId}`,
   };
 }

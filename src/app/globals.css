@@ -229,11 +229,15 @@
 
 html {
   scroll-behavior: smooth;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-body), "Segoe UI", sans-serif;
@@ -243,6 +247,13 @@ body {
     linear-gradient(180deg, var(--bg-deep) 0%, var(--bg) 38%, var(--bg-deep) 100%);
   background-attachment: fixed;
   transition: background-color 160ms ease, color 160ms ease;
+}
+
+main {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
 }
 
 a {
@@ -365,9 +376,15 @@ a {
 
 .tab-section {
   animation: rise-in 500ms ease both;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .tab-sheet {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   background-image: linear-gradient(
     180deg,
     color-mix(in srgb, var(--accent) 8%, transparent),
@@ -376,6 +393,26 @@ a {
 }
 
 .tab-pre {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   tab-size: 4;
   -moz-tab-size: 4;
+}
+
+.chord-strip {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chord-strip-inner {
+  display: flex;
+  width: max-content;
+  max-width: none;
+  gap: 1rem;
 }

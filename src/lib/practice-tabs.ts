@@ -261,7 +261,7 @@ export function buildPracticeSections(
   title: string,
   artist: string,
   chords: string[],
-  trackName: string,
+  _trackName: string,
   tuningLabel: string,
   difficulty: number | null | undefined,
 ): SheetSection[] {
@@ -270,13 +270,14 @@ export function buildPracticeSections(
   const meta: SheetSection = {
     name: "Overview",
     lines: [
-      `Guitar focus · ${trackName}`,
+      "Solo guitar practice sheet",
       `Tuning: ${tuningLabel}`,
       difficulty != null ? `Difficulty (Songsterr metadata): ${difficulty}` : "",
       `Key chords: ${focus.join(" · ")}`,
       "",
-      "Playable practice tab below is authored by Fretfind from public song metadata",
-      "and open chord fingerings — not scraped from Ultimate Guitar or Songsterr notation.",
+      "One combined solo guitar part — chord shapes plus strum/riff exercises.",
+      "Authored by Fretfind from public song metadata and open chord fingerings —",
+      "not scraped from Ultimate Guitar or Songsterr notation, and not a multi-track lead split.",
     ].filter(Boolean),
   };
 

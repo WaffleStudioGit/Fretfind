@@ -37,7 +37,7 @@ function TabStaff({ section }: { section: SheetSection }) {
 
   if (!isTabStaff(staff)) {
     return (
-      <pre className="tab-pre overflow-x-auto p-4 font-[family-name:var(--font-mono)] text-[13px] leading-[1.55] text-[var(--fg)] md:text-[14px]">
+      <pre className="tab-pre p-4 font-[family-name:var(--font-mono)] text-[13px] leading-[1.55] text-[var(--fg)] md:text-[14px]">
         {section.lines.join("\n")}
       </pre>
     );
@@ -54,7 +54,7 @@ function TabStaff({ section }: { section: SheetSection }) {
           ))}
         </div>
       )}
-      <pre className="tab-pre overflow-x-auto px-4 py-3 font-[family-name:var(--font-mono)] text-[13px] leading-[1.45] tracking-wide text-[var(--fg)] md:text-[14px]">
+      <pre className="tab-pre px-4 py-3 font-[family-name:var(--font-mono)] text-[13px] leading-[1.45] tracking-wide text-[var(--fg)] md:text-[14px]">
         {staff.join("\n")}
       </pre>
       {postamble.length > 0 && (
@@ -70,23 +70,23 @@ function SectionBlock({ section }: { section: SheetSection }) {
   const tabby = isTabStaff(section.lines);
   return (
     <section className="tab-section">
-      <div className="mb-2 flex items-baseline gap-3">
-        <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--accent)] md:text-xl">
+      <div className="mb-2 flex min-w-0 items-baseline gap-3">
+        <h2 className="shrink-0 font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--accent)] md:text-xl">
           {section.name}
         </h2>
-        <div className="h-px flex-1 bg-[var(--border)]" aria-hidden />
+        <div className="h-px min-w-0 flex-1 bg-[var(--border)]" aria-hidden />
       </div>
       {tabby ? (
-        <div className="overflow-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-deep)] shadow-[inset_0_1px_0_color-mix(in_srgb,var(--fg)_6%,transparent)]">
+        <div className="min-w-0 overflow-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-deep)] shadow-[inset_0_1px_0_color-mix(in_srgb,var(--fg)_6%,transparent)]">
           <TabStaff section={section} />
         </div>
       ) : (
-        <div className="rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-3">
-          <div className="space-y-1 font-[family-name:var(--font-mono)] text-[13px] leading-relaxed text-[var(--fg)] md:text-sm">
+        <div className="min-w-0 rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-3">
+          <div className="space-y-1 break-words font-[family-name:var(--font-mono)] text-[13px] leading-relaxed text-[var(--fg)] md:text-sm">
             {section.lines.map((line, i) => (
               <p
                 key={`${section.name}-${i}`}
-                className={line.trim() ? "whitespace-pre-wrap" : "h-2"}
+                className={line.trim() ? "whitespace-pre-wrap break-words" : "h-2"}
               >
                 {line}
               </p>
@@ -99,20 +99,22 @@ function SectionBlock({ section }: { section: SheetSection }) {
 }
 
 export function TabViewer({ tab, voicings, saved = false }: Props) {
+  const solo = tab.tracks[0];
+  const tuning = solo ? formatTuning(solo.tuning) : "Standard (E A D G B E)";
+
   return (
-    <article className="mx-auto max-w-6xl px-4 py-6 md:py-8">
-      <div className="flex flex-col gap-4 border-b border-[var(--border)] pb-5 md:flex-row md:items-end md:justify-between">
-        <div>
+    <article className="mx-auto w-full min-w-0 max-w-6xl px-4 py-6 md:py-8">
+      <div className="flex min-w-0 flex-col gap-4 border-b border-[var(--border)] pb-5 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
           <p className="text-sm uppercase tracking-[0.18em] text-[var(--accent)]">
-            {tab.tabTypes
-              .filter((t) => t !== "bass")
-              .join(" · ")}
+            Solo guitar
+            {tab.tabTypes.includes("chords") ? " · chords" : ""}
             {tab.sample ? " · sample" : ""}
           </p>
-          <h1 className="mt-1 font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--fg)] md:text-4xl">
+          <h1 className="mt-1 break-words font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--fg)] md:text-4xl">
             {tab.title}
           </h1>
-          <p className="mt-1 text-lg text-[var(--fg-dim)]">{tab.artist}</p>
+          <p className="mt-1 break-words text-lg text-[var(--fg-dim)]">{tab.artist}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <SaveTabButton
@@ -120,7 +122,7 @@ export function TabViewer({ tab, voicings, saved = false }: Props) {
             title={tab.title}
             artist={tab.artist}
             source={tab.source}
-            tabType={tab.tabTypes[0] ?? "chords"}
+            tabType="guitar"
             initiallySaved={saved}
           />
           {tab.songsterrUrl && (
@@ -137,11 +139,11 @@ export function TabViewer({ tab, voicings, saved = false }: Props) {
       </div>
 
       {voicings.length > 0 && (
-        <section className="sticky top-[3.25rem] z-30 -mx-4 mt-4 overflow-x-auto border-y border-[var(--border)] bg-[var(--bg)]/95 px-4 py-3 backdrop-blur md:mx-0 md:rounded-md md:border">
+        <section className="chord-strip sticky top-[3.25rem] z-30 mt-4 rounded-md border border-[var(--border)] bg-[var(--bg)]/95 px-3 py-3 backdrop-blur md:px-4">
           <div className="mb-2 text-xs uppercase tracking-wide text-[var(--fg-dim)]">
             Chord diagrams
           </div>
-          <div className="flex min-w-max gap-4">
+          <div className="chord-strip-inner">
             {voicings.map((chord) => (
               <ChordDiagram
                 key={chord.symbol}
@@ -153,8 +155,8 @@ export function TabViewer({ tab, voicings, saved = false }: Props) {
         </section>
       )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_220px]">
-        <div className="space-y-7">
+      <div className="mt-6 grid w-full min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_220px]">
+        <div className="min-w-0 space-y-7">
           {tab.sections.map((section) => (
             <SectionBlock key={section.name} section={section} />
           ))}
@@ -163,32 +165,32 @@ export function TabViewer({ tab, voicings, saved = false }: Props) {
           )}
         </div>
 
-        <aside className="h-fit rounded-md border border-[var(--border)] bg-[var(--bg-soft)] p-4">
+        <aside className="h-fit min-w-0 rounded-md border border-[var(--border)] bg-[var(--bg-soft)] p-4">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-[var(--fg)]">
-            Guitar tracks
+            Solo guitar
           </h3>
-          <ul className="mt-3 space-y-3">
-            {tab.tracks.map((track) => (
-              <li
-                key={`${track.name}-${track.hash ?? track.instrument}`}
-                className="border-b border-[var(--border)] pb-3 last:border-0 last:pb-0"
-              >
-                <div className="font-medium text-[var(--fg)]">{track.name}</div>
-                <div className="text-xs text-[var(--fg-dim)]">{track.instrument}</div>
-                <div className="text-xs text-[var(--aqua)]">
-                  {formatTuning(track.tuning)}
-                </div>
-                {track.difficulty != null && (
-                  <div className="text-xs text-[var(--fg-dim)]">
-                    Difficulty {track.difficulty}
-                  </div>
-                )}
-              </li>
-            ))}
-            {tab.tracks.length === 0 && (
-              <li className="text-xs text-[var(--fg-dim)]">No guitar tracks listed.</li>
+          <p className="mt-2 text-sm text-[var(--fg)]">
+            One combined practice part — overview, chords, and strum/riff for solo
+            guitar.
+          </p>
+          <dl className="mt-3 space-y-2 text-xs text-[var(--fg-dim)]">
+            <div>
+              <dt className="uppercase tracking-wide">Tuning</dt>
+              <dd className="text-[var(--aqua)]">{tuning}</dd>
+            </div>
+            {solo?.difficulty != null && (
+              <div>
+                <dt className="uppercase tracking-wide">Difficulty</dt>
+                <dd>★ {solo.difficulty}</dd>
+              </div>
             )}
-          </ul>
+            {tab.chords.length > 0 && (
+              <div>
+                <dt className="uppercase tracking-wide">Chords</dt>
+                <dd className="break-words text-[var(--fg)]">{tab.chords.join(" · ")}</dd>
+              </div>
+            )}
+          </dl>
         </aside>
       </div>
     </article>

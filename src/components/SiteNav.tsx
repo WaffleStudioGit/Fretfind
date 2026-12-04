@@ -9,9 +9,9 @@ type Props = {
 
 export function SiteNav({ viewerName }: Props) {
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <nav className="flex flex-wrap items-center gap-1 text-sm md:gap-2">
+    <header className="sticky top-0 z-40 w-full max-w-full border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
+      <div className="mx-auto flex w-full min-w-0 max-w-6xl items-center justify-between gap-3 px-4 py-3">
+        <nav className="flex min-w-0 flex-wrap items-center gap-1 text-sm md:gap-2">
           <Link className="nav-link" href="/search">
             Search
           </Link>
