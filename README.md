@@ -23,7 +23,7 @@ Songsterr results show metadata + a Fretfind-authored practice sheet (not a scra
 
 ## Brand
 
-Logo slot is reserved in the UI (`data-brand-slot="logo"`). Drop concepts under the project store `media/logo-concepts/` — do not treat placeholder SVG as final art until Lincoln picks one.
+Official wordmark: `public/brand/fretfind-logo.png` (Lincoln’s concept-01 — cream “Fretfind” with orange curved stem on the second f). Used in the top-right nav home control and hero brand slot.
 
 ## Publish
 

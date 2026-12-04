@@ -11,7 +11,7 @@ export default function HomePage() {
       <section className="relative overflow-hidden border-b border-[var(--border)]">
         <div className="fretboard-bg" aria-hidden />
         <div className="relative mx-auto flex min-h-[72vh] max-w-6xl flex-col justify-center px-4 py-16 md:py-24">
-          <div className="hero-glow">
+          <div className="hero-glow max-w-xl">
             <BrandMark size="hero" />
           </div>
           <p className="hero-sub mt-5 max-w-xl text-base text-[var(--fg-dim)] md:text-lg">
