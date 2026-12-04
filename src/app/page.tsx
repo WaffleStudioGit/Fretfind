@@ -56,7 +56,7 @@ export default function HomePage() {
             <li key={item.id}>
               <Link
                 href={`/tab/${item.id}`}
-                className="block rounded-md border border-[var(--border)] bg-[var(--bg-raised)]/80 px-4 py-4 transition hover:border-[var(--accent)]"
+                className="block rounded-md border border-[var(--border-strong)] bg-[var(--bg-raised)] px-4 py-4 shadow-[var(--shadow)] transition hover:border-[var(--accent)]"
               >
                 <div className="font-medium text-[var(--fg)]">{item.title}</div>
                 <div className="text-sm text-[var(--fg-dim)]">{item.artist}</div>

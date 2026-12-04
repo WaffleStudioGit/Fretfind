@@ -50,7 +50,7 @@ export default async function ChordsPage({ searchParams }: Props) {
         {chords.map((chord) => (
           <div
             key={chord.symbol}
-            className="rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-2 py-3 text-center"
+            className="rounded-md border border-[var(--border-strong)] bg-[var(--bg-raised)] px-2 py-3 text-center shadow-[var(--shadow)]"
           >
             <ChordDiagram symbol={chord.symbol} position={chord.positions[0]} />
             <div className="mt-1 text-[10px] text-[var(--fg-dim)]">
