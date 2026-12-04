@@ -20,7 +20,7 @@ export function SearchFilters({ query, active }: Props) {
         const params = new URLSearchParams();
         if (query) params.set("q", query);
         if (chip.id !== "all") params.set("instrument", chip.id);
-        const href = params.toString() ? `/search?${params}` : "/search";
+        const href = params.toString() ? `/search/?${params}` : "/search/";
         const selected = active === chip.id;
         return (
           <Link

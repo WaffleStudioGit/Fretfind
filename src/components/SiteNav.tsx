@@ -9,27 +9,32 @@ type Props = {
 
 export function SiteNav({ viewerName }: Props) {
   return (
-    <header className="sticky top-0 z-40 w-full max-w-full border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
-      <div className="mx-auto flex w-full min-w-0 max-w-6xl items-center justify-between gap-3 px-4 py-3">
-        <nav className="flex min-w-0 flex-wrap items-center gap-1 text-sm md:gap-2">
-          <Link className="nav-link" href="/search">
+    <header className="site-header sticky top-0 z-40 w-full max-w-full border-b border-[var(--border)] bg-[var(--bg)]/92 backdrop-blur-md print:hidden">
+      <div className="mx-auto flex w-full min-w-0 max-w-6xl items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+        <nav
+          className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-sm [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          aria-label="Primary"
+        >
+          <Link className="nav-link shrink-0" href="/search/">
             Search
           </Link>
-          <Link className="nav-link" href="/chords">
+          <Link className="nav-link shrink-0" href="/chords/">
             Chords
           </Link>
-          <Link className="nav-link" href="/saved">
+          <Link className="nav-link shrink-0" href="/saved/">
             My tabs
           </Link>
-          <span className="ml-1 hidden rounded border border-[var(--border)] px-2 py-1 text-xs text-[var(--fg-dim)] sm:inline">
-            {viewerName ? viewerName : "Local saves"}
-          </span>
+          {viewerName ? (
+            <span className="ml-1 hidden shrink-0 rounded border border-[var(--border)] px-2 py-1 text-xs text-[var(--fg-dim)] md:inline">
+              {viewerName}
+            </span>
+          ) : null}
         </nav>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <ThemeSwitcher />
           <Link
             href="/"
-            className="rounded-md border border-[var(--border)] bg-[var(--bg-soft)]/80 px-2.5 py-1.5 transition hover:border-[var(--accent)] hover:bg-[var(--bg-raised)]"
+            className="rounded-md border border-[var(--border)] bg-[var(--bg-soft)]/80 px-2 py-1.5 transition hover:border-[var(--accent)] hover:bg-[var(--bg-raised)] sm:px-2.5"
             aria-label="Fretfind home"
           >
             <BrandMark size="sm" />

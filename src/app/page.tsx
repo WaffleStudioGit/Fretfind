@@ -19,18 +19,18 @@ export default function HomePage() {
             numbers, chord diagrams, and a saved list for songs you are learning.
           </p>
           <div className="hero-search mt-8">
-            <SearchForm large autoFocus />
+            <SearchForm large autoFocus showRecent />
           </div>
           <div className="mt-5 flex flex-wrap gap-3 text-sm text-[var(--fg-dim)]">
-            <Link className="text-[var(--accent)] hover:underline" href="/search?q=metallica">
+            <Link className="text-[var(--accent)] hover:underline" href="/search/?q=metallica">
               Try “metallica”
             </Link>
             <span aria-hidden>·</span>
-            <Link className="hover:underline" href="/chords">
+            <Link className="hover:underline" href="/chords/">
               Browse chord library
             </Link>
             <span aria-hidden>·</span>
-            <Link className="hover:underline" href="/saved">
+            <Link className="hover:underline" href="/saved/">
               My tabs
             </Link>
           </div>
@@ -47,7 +47,7 @@ export default function HomePage() {
               Original Fretfind samples — always available offline from the demo catalog.
             </p>
           </div>
-          <Link href="/search" className="text-sm text-[var(--aqua)] hover:underline">
+          <Link href="/search/" className="text-sm text-[var(--aqua)] hover:underline">
             See all search
           </Link>
         </div>

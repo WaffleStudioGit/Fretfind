@@ -1,6 +1,13 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChordDiagram } from "./ChordDiagram";
+import { Metronome } from "./Metronome";
 import { SaveTabButton } from "./SaveTabButton";
+import { ShortcutsHelp } from "./ShortcutsHelp";
+import { getChords } from "@/lib/chords";
 import { formatTuning } from "@/lib/songsterr";
+import { transposeSectionLine, transposeSymbols } from "@/lib/transpose";
 import type { ChordVoicing, SheetSection, TabDetail } from "@/lib/types";
 
 type Props = {
@@ -9,12 +16,26 @@ type Props = {
   saved?: boolean;
 };
 
+type FontSize = "sm" | "md" | "lg";
+
+const FONT_CLASS: Record<FontSize, string> = {
+  sm: "text-[12px] md:text-[13px] leading-[1.4]",
+  md: "text-[13px] md:text-[14px] leading-[1.45]",
+  lg: "text-[15px] md:text-[16px] leading-[1.5]",
+};
+
 function isTabStaff(lines: string[]): boolean {
   const staff = lines.filter((l) => /^[eBGDAE]\|/.test(l.trim()));
   return staff.length >= 4;
 }
 
-function TabStaff({ section }: { section: SheetSection }) {
+function TabStaff({
+  section,
+  fontSize,
+}: {
+  section: SheetSection;
+  fontSize: FontSize;
+}) {
   const preamble: string[] = [];
   const staff: string[] = [];
   const postamble: string[] = [];
@@ -37,7 +58,9 @@ function TabStaff({ section }: { section: SheetSection }) {
 
   if (!isTabStaff(staff)) {
     return (
-      <pre className="tab-pre p-4 font-[family-name:var(--font-mono)] text-[13px] leading-[1.55] text-[var(--fg)] md:text-[14px]">
+      <pre
+        className={`tab-pre p-4 font-[family-name:var(--font-mono)] text-[var(--fg)] ${FONT_CLASS[fontSize]}`}
+      >
         {section.lines.join("\n")}
       </pre>
     );
@@ -54,7 +77,9 @@ function TabStaff({ section }: { section: SheetSection }) {
           ))}
         </div>
       )}
-      <pre className="tab-pre px-4 py-3 font-[family-name:var(--font-mono)] text-[13px] leading-[1.45] tracking-wide text-[var(--fg)] md:text-[14px]">
+      <pre
+        className={`tab-pre px-4 py-3 font-[family-name:var(--font-mono)] tracking-wide text-[var(--fg)] ${FONT_CLASS[fontSize]}`}
+      >
         {staff.join("\n")}
       </pre>
       {postamble.length > 0 && (
@@ -66,7 +91,13 @@ function TabStaff({ section }: { section: SheetSection }) {
   );
 }
 
-function SectionBlock({ section }: { section: SheetSection }) {
+function SectionBlock({
+  section,
+  fontSize,
+}: {
+  section: SheetSection;
+  fontSize: FontSize;
+}) {
   const tabby = isTabStaff(section.lines);
   return (
     <section className="tab-section">
@@ -78,11 +109,13 @@ function SectionBlock({ section }: { section: SheetSection }) {
       </div>
       {tabby ? (
         <div className="min-w-0 overflow-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-deep)] shadow-[inset_0_1px_0_color-mix(in_srgb,var(--fg)_6%,transparent)]">
-          <TabStaff section={section} />
+          <TabStaff section={section} fontSize={fontSize} />
         </div>
       ) : (
         <div className="min-w-0 rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-3">
-          <div className="space-y-1 break-words font-[family-name:var(--font-mono)] text-[13px] leading-relaxed text-[var(--fg)] md:text-sm">
+          <div
+            className={`space-y-1 break-words font-[family-name:var(--font-mono)] text-[var(--fg)] ${FONT_CLASS[fontSize]}`}
+          >
             {section.lines.map((line, i) => (
               <p
                 key={`${section.name}-${i}`}
@@ -98,15 +131,74 @@ function SectionBlock({ section }: { section: SheetSection }) {
   );
 }
 
-export function TabViewer({ tab, voicings, saved = false }: Props) {
+export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Props) {
   const solo = tab.tracks[0];
   const tuning = solo ? formatTuning(solo.tuning) : "Standard (E A D G B E)";
+  const [semitones, setSemitones] = useState(0);
+  const [fontSize, setFontSize] = useState<FontSize>("md");
+  const [helpOpen, setHelpOpen] = useState(false);
+
+  const chords = useMemo(
+    () => transposeSymbols(tab.chords, semitones),
+    [tab.chords, semitones],
+  );
+  const voicings = useMemo(() => {
+    if (semitones === 0) return initialVoicings;
+    return getChords(chords);
+  }, [chords, initialVoicings, semitones]);
+
+  const sections = useMemo(() => {
+    if (semitones === 0) return tab.sections;
+    return tab.sections.map((section) => ({
+      ...section,
+      lines: section.lines.map((line) => transposeSectionLine(line, semitones)),
+    }));
+  }, [semitones, tab.sections]);
+
+  const bumpFont = useCallback((dir: 1 | -1) => {
+    setFontSize((cur) => {
+      const order: FontSize[] = ["sm", "md", "lg"];
+      const i = order.indexOf(cur);
+      return order[Math.min(order.length - 1, Math.max(0, i + dir))] ?? cur;
+    });
+  }, []);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "[") {
+        e.preventDefault();
+        setSemitones((v) => v - 1);
+      } else if (e.key === "]") {
+        e.preventDefault();
+        setSemitones((v) => v + 1);
+      } else if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        bumpFont(1);
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        bumpFont(-1);
+      } else if (e.key === "m" || e.key === "M") {
+        e.preventDefault();
+        document.querySelector<HTMLButtonElement>("[data-metro-toggle]")?.click();
+      } else if (e.key === "p" || e.key === "P") {
+        e.preventDefault();
+        window.print();
+      } else if (e.key === "?") {
+        e.preventDefault();
+        setHelpOpen((v) => !v);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [bumpFont]);
 
   return (
-    <article className="mx-auto w-full min-w-0 max-w-6xl px-4 py-6 md:py-8">
-      <div className="flex min-w-0 flex-col gap-4 border-b border-[var(--border)] pb-5 md:flex-row md:items-end md:justify-between">
+    <article className="tab-viewer mx-auto w-full min-w-0 max-w-6xl px-4 py-6 md:py-8">
+      <header className="flex min-w-0 flex-col gap-4 border-b border-[var(--border)] pb-5">
         <div className="min-w-0">
-          <p className="text-sm uppercase tracking-[0.18em] text-[var(--accent)]">
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-[var(--accent)] md:text-sm">
             Solo guitar
             {tab.tabTypes.includes("chords") ? " · chords" : ""}
             {tab.sample ? " · sample" : ""}
@@ -114,9 +206,11 @@ export function TabViewer({ tab, voicings, saved = false }: Props) {
           <h1 className="mt-1 break-words font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--fg)] md:text-4xl">
             {tab.title}
           </h1>
-          <p className="mt-1 break-words text-lg text-[var(--fg-dim)]">{tab.artist}</p>
+          <p className="mt-1 break-words text-base text-[var(--fg-dim)] md:text-lg">
+            {tab.artist}
+          </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <SaveTabButton
             songId={tab.id}
             title={tab.title}
@@ -135,13 +229,69 @@ export function TabViewer({ tab, voicings, saved = false }: Props) {
               Open on Songsterr
             </a>
           )}
+          <button type="button" className="tool-btn print:hidden" onClick={() => window.print()}>
+            Print
+          </button>
+          <button
+            type="button"
+            className="tool-btn print:hidden"
+            onClick={() => setHelpOpen(true)}
+            aria-label="Keyboard shortcuts"
+          >
+            ?
+          </button>
         </div>
+      </header>
+
+      <div className="tab-toolbar print:hidden mt-4 flex min-w-0 flex-col gap-3 rounded-md border border-[var(--border)] bg-[var(--bg-soft)] px-3 py-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs uppercase tracking-wide text-[var(--fg-dim)]">Transpose</span>
+          <button
+            type="button"
+            className="tool-btn"
+            onClick={() => setSemitones((v) => v - 1)}
+            aria-label="Transpose down"
+          >
+            −
+          </button>
+          <span className="min-w-[3.5rem] text-center text-sm tabular-nums text-[var(--fg)]">
+            {semitones === 0 ? "0" : semitones > 0 ? `+${semitones}` : String(semitones)}
+          </span>
+          <button
+            type="button"
+            className="tool-btn"
+            onClick={() => setSemitones((v) => v + 1)}
+            aria-label="Transpose up"
+          >
+            +
+          </button>
+          <button type="button" className="tool-btn" onClick={() => setSemitones(0)}>
+            Reset
+          </button>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs uppercase tracking-wide text-[var(--fg-dim)]">Tab size</span>
+          {(["sm", "md", "lg"] as FontSize[]).map((size) => (
+            <button
+              key={size}
+              type="button"
+              className={`tool-btn ${fontSize === size ? "tool-btn-active" : ""}`}
+              onClick={() => setFontSize(size)}
+            >
+              {size.toUpperCase()}
+            </button>
+          ))}
+        </div>
+        <Metronome />
       </div>
 
       {voicings.length > 0 && (
         <section className="chord-strip sticky top-[3.25rem] z-30 mt-4 rounded-md border border-[var(--border)] bg-[var(--bg)]/95 px-3 py-3 backdrop-blur md:px-4">
-          <div className="mb-2 text-xs uppercase tracking-wide text-[var(--fg-dim)]">
-            Chord diagrams
+          <div className="mb-2 flex items-center justify-between gap-2 text-xs uppercase tracking-wide text-[var(--fg-dim)]">
+            <span>Chord diagrams{semitones !== 0 ? ` · transposed ${semitones > 0 ? "+" : ""}${semitones}` : ""}</span>
+            <span className="normal-case tracking-normal text-[10px] text-[var(--fg-dim)] md:hidden">
+              swipe →
+            </span>
           </div>
           <div className="chord-strip-inner">
             {voicings.map((chord) => (
@@ -157,15 +307,15 @@ export function TabViewer({ tab, voicings, saved = false }: Props) {
 
       <div className="mt-6 grid w-full min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_220px]">
         <div className="min-w-0 space-y-7">
-          {tab.sections.map((section) => (
-            <SectionBlock key={section.name} section={section} />
+          {sections.map((section) => (
+            <SectionBlock key={section.name} section={section} fontSize={fontSize} />
           ))}
           {tab.attribution && (
             <p className="text-xs text-[var(--fg-dim)]">{tab.attribution}</p>
           )}
         </div>
 
-        <aside className="h-fit min-w-0 rounded-md border border-[var(--border)] bg-[var(--bg-soft)] p-4">
+        <aside className="h-fit min-w-0 rounded-md border border-[var(--border)] bg-[var(--bg-soft)] p-4 print:hidden">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-[var(--fg)]">
             Solo guitar
           </h3>
@@ -184,15 +334,17 @@ export function TabViewer({ tab, voicings, saved = false }: Props) {
                 <dd>★ {solo.difficulty}</dd>
               </div>
             )}
-            {tab.chords.length > 0 && (
+            {chords.length > 0 && (
               <div>
                 <dt className="uppercase tracking-wide">Chords</dt>
-                <dd className="break-words text-[var(--fg)]">{tab.chords.join(" · ")}</dd>
+                <dd className="break-words text-[var(--fg)]">{chords.join(" · ")}</dd>
               </div>
             )}
           </dl>
         </aside>
       </div>
+
+      <ShortcutsHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
     </article>
   );
 }

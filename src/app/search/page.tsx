@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { ResultsList } from "@/components/ResultsList";
 import { SearchFilters } from "@/components/SearchFilters";
 import { SearchForm } from "@/components/SearchForm";
+import { pushRecentSearch } from "@/lib/recent-searches";
 import { searchTabs } from "@/lib/songsterr";
 import type { InstrumentFilter } from "@/lib/instruments";
 import type { SearchResult } from "@/lib/types";
@@ -23,6 +24,7 @@ function SearchInner() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    if (q.trim()) pushRecentSearch(q);
     searchTabs(q, instrument).then((payload) => {
       if (cancelled) return;
       setResults(payload.results);
@@ -48,7 +50,7 @@ function SearchInner() {
             {!loading && (mode === "live" ? " · live API" : " · demo catalog")}
           </p>
         </div>
-        <SearchForm initialQuery={q} instrument={filter} />
+        <SearchForm initialQuery={q} instrument={filter} showRecent />
       </div>
 
       <SearchFilters query={q} active={filter} />
