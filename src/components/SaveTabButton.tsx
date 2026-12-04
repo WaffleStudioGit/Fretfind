@@ -57,7 +57,7 @@ export function SaveTabButton({
         disabled={busy}
         className={`rounded-md border px-3 py-1.5 text-sm font-semibold transition ${
           saved
-            ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--bg)]"
+            ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--control-fg)]"
             : "border-[var(--border-strong)] bg-[var(--bg-soft)] text-[var(--fg)] hover:border-[var(--accent)]"
         }`}
       >

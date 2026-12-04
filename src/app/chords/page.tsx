@@ -39,7 +39,7 @@ export default async function ChordsPage({ searchParams }: Props) {
           />
           <button
             type="submit"
-            className="bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--bg)]"
+            className="bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--control-fg)]"
           >
             Filter
           </button>

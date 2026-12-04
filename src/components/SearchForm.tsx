@@ -34,7 +34,10 @@ export function SearchForm({
       <label className="sr-only" htmlFor="fretfind-search">
         Search guitar and bass tabs
       </label>
-      <div className="flex overflow-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-raised)] shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
+      <div
+        className="flex overflow-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-raised)]"
+        style={{ boxShadow: "var(--shadow)" }}
+      >
         <input
           id="fretfind-search"
           name="q"
@@ -48,7 +51,7 @@ export function SearchForm({
         />
         <button
           type="submit"
-          className={`shrink-0 bg-[var(--accent)] px-5 font-semibold text-[var(--bg)] transition hover:bg-[var(--accent-hot)] ${
+          className={`shrink-0 bg-[var(--accent)] px-5 font-semibold text-[var(--control-fg)] transition hover:bg-[var(--accent-hot)] ${
             large ? "text-base" : "text-sm"
           }`}
         >
