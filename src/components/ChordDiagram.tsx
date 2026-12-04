@@ -137,7 +137,7 @@ export function ChordDiagram({ symbol, position, compact = false }: Props) {
                   textAnchor="middle"
                   fontSize="9"
                   fontWeight="700"
-                  fill="var(--bg)"
+                  fill="var(--control-fg)"
                 >
                   {finger}
                 </text>

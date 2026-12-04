@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "./BrandMark";
+import { ThemeSwitcher } from "./ThemeSwitcher";
 
 type Props = {
   viewerName?: string | null;
@@ -24,13 +25,16 @@ export function SiteNav({ viewerName }: Props) {
             {viewerName ? viewerName : "Signed out"}
           </span>
         </nav>
-        <Link
-          href="/"
-          className="shrink-0 rounded-md border border-[var(--border)] bg-[var(--bg-soft)]/80 px-2.5 py-1.5 transition hover:border-[var(--accent)] hover:bg-[var(--bg-raised)]"
-          aria-label="Fretfind home"
-        >
-          <BrandMark size="sm" />
-        </Link>
+        <div className="flex shrink-0 items-center gap-2">
+          <ThemeSwitcher />
+          <Link
+            href="/"
+            className="rounded-md border border-[var(--border)] bg-[var(--bg-soft)]/80 px-2.5 py-1.5 transition hover:border-[var(--accent)] hover:bg-[var(--bg-raised)]"
+            aria-label="Fretfind home"
+          >
+            <BrandMark size="sm" />
+          </Link>
+        </div>
       </div>
     </header>
   );

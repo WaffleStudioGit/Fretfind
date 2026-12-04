@@ -29,7 +29,7 @@ export function SearchFilters({ query, active }: Props) {
             href={href}
             className={`rounded border px-2.5 py-1 uppercase tracking-wide transition ${
               selected
-                ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--bg)]"
+                ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--control-fg)]"
                 : "border-[var(--border)] text-[var(--fg-dim)] hover:border-[var(--accent)] hover:text-[var(--fg)]"
             }`}
             aria-current={selected ? "page" : undefined}

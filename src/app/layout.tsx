@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Syne } from "next/font/google";
 import { SiteNav } from "@/components/SiteNav";
+import { ThemeScript } from "@/components/ThemeScript";
 import { getIdentity } from "../../cursor/identity";
 import { headers } from "next/headers";
 import "./globals.css";
@@ -58,7 +59,10 @@ export default async function RootLayout({
   const viewerName = identity.verified ? identity.name || identity.email : null;
 
   return (
-    <html lang="en">
+    <html lang="en" data-theme="gruvbox-dark" suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       <body
         className={`${display.variable} ${body.variable} ${mono.variable} antialiased`}
       >
