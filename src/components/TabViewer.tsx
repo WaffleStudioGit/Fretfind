@@ -80,7 +80,9 @@ export function TabViewer({ tab, voicings, saved = false }: Props) {
         </div>
 
         <aside className="h-fit rounded-md border border-[var(--border)] bg-[var(--bg-soft)] p-4">
-          <h3 className="text-sm font-semibold text-[var(--fg)]">Tracks</h3>
+          <h3 className="text-sm font-semibold text-[var(--fg)]">
+            Guitar &amp; bass tracks
+          </h3>
           <ul className="mt-3 space-y-3">
             {tab.tracks.map((track) => (
               <li key={`${track.name}-${track.hash ?? track.instrument}`} className="text-sm">

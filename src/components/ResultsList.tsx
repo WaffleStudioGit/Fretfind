@@ -9,7 +9,7 @@ export function ResultsList({ results }: Props) {
   if (results.length === 0) {
     return (
       <p className="rounded-md border border-[var(--border)] bg-[var(--bg-soft)] px-4 py-8 text-center text-[var(--fg-dim)]">
-        No tabs found. Try another artist or song title.
+        No guitar or bass tabs found. Try another artist, song, or filter.
       </p>
     );
   }
@@ -40,7 +40,7 @@ export function ResultsList({ results }: Props) {
               </span>
               <span className="truncate text-[var(--fg-dim)]">{item.artist}</span>
               <span className="text-xs uppercase text-[var(--aqua)]">
-                {item.tabTypes[0] ?? "tab"}
+                {item.tabTypes.join(" · ") || "guitar"}
               </span>
               <span className="text-xs text-[var(--fg-dim)]">{item.source}</span>
               <span className="text-left text-xs text-[var(--fg-dim)] md:text-right">

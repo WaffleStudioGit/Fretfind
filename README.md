@@ -1,6 +1,6 @@
 # Fretfind
 
-Guitar tabs & chords web app with a Gruvbox dark theme. Search songs via Songsterr’s public JSON API, browse full guitar chord fingerings from `@tombatossals/chords-db`, and save favorites with Cursor app identity + Postgres.
+Guitar & bass tabs/chords web app with a Gruvbox dark theme. Search songs via Songsterr’s public JSON API (guitar/bass tracks only), browse full guitar chord fingerings from `@tombatossals/chords-db`, and save favorites with Cursor app identity + Postgres.
 
 ## Run locally
 

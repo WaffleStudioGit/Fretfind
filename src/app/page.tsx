@@ -15,8 +15,8 @@ export default function HomePage() {
             <BrandMark size="hero" />
           </div>
           <p className="hero-sub mt-5 max-w-xl text-base text-[var(--fg-dim)] md:text-lg">
-            Find chords and practice tabs fast — clean diagrams, readable sheets,
-            and a saved list for the songs you are learning.
+            Guitar and bass tabs &amp; chords — clean diagrams, readable practice
+            sheets, and a saved list for the songs you are learning.
           </p>
           <div className="hero-search mt-8">
             <SearchForm large autoFocus />

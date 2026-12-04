@@ -16,12 +16,13 @@ export default async function ChordsPage({ searchParams }: Props) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold">
-        Chord library
+        Guitar chord library
       </h1>
       <p className="mt-1 text-sm text-[var(--fg-dim)]">
         {stats.voicings.toLocaleString()} chord qualities ·{" "}
-        {stats.positions.toLocaleString()} fingerings from open chords-db
-        (guitar).
+        {stats.positions.toLocaleString()} fingerings from open chords-db.
+        Fretfind is guitar &amp; bass only — this library covers guitar voicings
+        for chord practice.
       </p>
 
       <form className="mt-6 max-w-md">

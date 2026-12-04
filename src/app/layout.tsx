@@ -24,9 +24,9 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Fretfind — guitar tabs & chords",
+  title: "Fretfind — guitar & bass tabs",
   description:
-    "Search guitar tabs and chords, view practice sheets with diagrams, and save favorites.",
+    "Search guitar and bass tabs and chords, view practice sheets with diagrams, and save favorites.",
 };
 
 export const dynamic = "force-dynamic";
@@ -49,10 +49,11 @@ export default async function RootLayout({
         <main>{children}</main>
         <footer className="mx-auto mt-16 max-w-6xl border-t border-[var(--border)] px-4 py-8 text-xs text-[var(--fg-dim)]">
           <p>
-            Fretfind is an independent practice app. Not affiliated with Ultimate
-            Guitar or Songsterr. Search uses Songsterr’s public song API when
-            available; chord fingerings from the open{" "}
-            <code>@tombatossals/chords-db</code> database.
+            Fretfind is an independent guitar &amp; bass practice app. Not
+            affiliated with Ultimate Guitar or Songsterr. Search uses Songsterr’s
+            public song API (guitar/bass tracks only) when available; chord
+            fingerings from the open <code>@tombatossals/chords-db</code> guitar
+            database.
           </p>
         </footer>
       </body>

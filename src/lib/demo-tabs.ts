@@ -9,7 +9,7 @@ const DEMO: TabDetail[] = [
     source: "demo",
     hasChords: true,
     hasPlayer: false,
-    tabTypes: ["chords"],
+    tabTypes: ["guitar", "chords"],
     tracks: [
       {
         name: "Acoustic Guitar",
@@ -55,7 +55,7 @@ const DEMO: TabDetail[] = [
     source: "demo",
     hasChords: true,
     hasPlayer: false,
-    tabTypes: ["chords"],
+    tabTypes: ["guitar", "chords"],
     tracks: [
       {
         name: "Fingerstyle Guitar",
@@ -90,7 +90,7 @@ const DEMO: TabDetail[] = [
     source: "demo",
     hasChords: true,
     hasPlayer: false,
-    tabTypes: ["chords", "tabs"],
+    tabTypes: ["guitar", "chords"],
     tracks: [
       {
         name: "Electric Guitar",
@@ -131,7 +131,7 @@ const DEMO: TabDetail[] = [
     source: "demo",
     hasChords: true,
     hasPlayer: false,
-    tabTypes: ["chords"],
+    tabTypes: ["guitar", "chords"],
     tracks: [
       {
         name: "Acoustic Guitar",
@@ -169,7 +169,7 @@ const DEMO: TabDetail[] = [
     source: "demo",
     hasChords: true,
     hasPlayer: false,
-    tabTypes: ["tabs", "chords"],
+    tabTypes: ["guitar", "chords"],
     tracks: [
       {
         name: "Melody Guitar",
@@ -196,6 +196,39 @@ const DEMO: TabDetail[] = [
     ],
     sample: true,
     attribution: "Original Fretfind melody tab of a public-domain theme.",
+  },
+  {
+    id: "demo-bass-groove-e",
+    title: "Root-Fifth Groove in E",
+    artist: "Fretfind Bass Practice",
+    source: "demo",
+    hasChords: false,
+    hasPlayer: false,
+    tabTypes: ["bass"],
+    tracks: [
+      {
+        name: "Electric Bass",
+        instrument: "Electric Bass (finger)",
+        tuning: [43, 38, 33, 28],
+        difficulty: 1,
+      },
+    ],
+    chords: ["E", "A", "B"],
+    sections: [
+      {
+        name: "Groove",
+        lines: [
+          "| E | E | A | A | B | A | E | B |",
+          "",
+          "G|-----------------|-----------------|",
+          "D|-----------------|-----------------|",
+          "A|----------7-7-7-7-|----------5-5-5-5-|",
+          "E|--0-0-0-0---------|--5-5-5-5---------|",
+        ],
+      },
+    ],
+    sample: true,
+    attribution: "Original Fretfind bass practice groove.",
   },
 ];
 
