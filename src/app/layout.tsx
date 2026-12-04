@@ -27,6 +27,23 @@ export const metadata: Metadata = {
   title: "Fretfind — guitar & bass tabs",
   description:
     "Search guitar and bass tabs and chords, view practice sheets with diagrams, and save favorites.",
+  applicationName: "Fretfind",
+  manifest: "/manifest.webmanifest",
+  themeColor: "#282828",
+  icons: {
+    icon: [
+      { url: "/icons/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/icons/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/fretfind-icon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-transparent-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Fretfind",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export const dynamic = "force-dynamic";

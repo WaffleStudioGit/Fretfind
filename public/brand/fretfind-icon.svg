@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <g stroke="#ebdbb2" stroke-width="5.2" stroke-linecap="round">
+    <line x1="30" y1="36" x2="98" y2="36"/>
+    <line x1="30" y1="52" x2="98" y2="52"/>
+    <line x1="30" y1="68" x2="98" y2="68"/>
+    <line x1="30" y1="84" x2="98" y2="84"/>
+    <line x1="34" y1="30" x2="34" y2="90"/>
+    <line x1="46.4" y1="30" x2="46.4" y2="90"/>
+    <line x1="58.8" y1="30" x2="58.8" y2="90"/>
+    <line x1="71.2" y1="30" x2="71.2" y2="90"/>
+    <line x1="83.6" y1="30" x2="83.6" y2="90"/>
+    <line x1="96" y1="30" x2="96" y2="90"/>
+  </g>
+  <line x1="28" y1="94" x2="100" y2="30" stroke="#fe8019" stroke-width="9" stroke-linecap="round"/>
+</svg>

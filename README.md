@@ -25,6 +25,8 @@ Songsterr results show metadata + a Fretfind-authored practice sheet (not a scra
 
 Official wordmark: `public/brand/fretfind-logo.png` (Lincoln’s concept-01 — cream “Fretfind” with orange curved stem on the second f). Used in the top-right nav home control and hero brand slot.
 
+App icon (icon-05-final): six-string grid + orange slash — transparent Chrome favicon (`public/icons/favicon-*.png`, `src/app/icon.svg`) and Gruvbox `#282828` PWA/apple-touch icons under `public/icons/`.
+
 ## Publish
 
 Configured for Cursor `publish-app` with `cursor-app.json` (`database: postgres`), migrations, and app identity helpers under `cursor/`.
