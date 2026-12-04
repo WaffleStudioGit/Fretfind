@@ -1,12 +1,12 @@
 import type { SearchResult, SongTrack, TabDetail } from "./types";
 import { getDemoTab, listDemoResults } from "./demo-tabs";
 import {
-  classifyInstrument,
-  isGuitarOrBassTrack,
+  isGuitarTrack,
   parseInstrumentFilter,
-  songHasGuitarOrBass,
+  songHasGuitar,
   type InstrumentFilter,
 } from "./instruments";
+import { buildPracticeSections } from "./practice-tabs";
 
 const SONGSTERR_SEARCH = "https://www.songsterr.com/api/songs";
 const SONGSTERR_SONG = "https://www.songsterr.com/api/song";
@@ -29,6 +29,8 @@ type SongsterrSong = {
   hasChords?: boolean;
   hasPlayer?: boolean;
   tracks?: SongsterrTrack[];
+  popularTrackGuitar?: number;
+  defaultTrack?: number;
 };
 
 function midiToNote(midi: number): string {
@@ -41,19 +43,17 @@ export function formatTuning(tuning: number[]): string {
   // Songsterr tunings are high-to-low MIDI; display low-to-high.
   const notes = [...tuning].reverse().map(midiToNote);
   const guitarStd = ["E", "A", "D", "G", "B", "E"];
-  const bassStd = ["E", "A", "D", "G"];
-  if (notes.join() === guitarStd.join()) return "Standard guitar (E A D G B E)";
-  if (notes.join() === bassStd.join()) return "Standard bass (E A D G)";
+  if (notes.join() === guitarStd.join()) return "Standard (E A D G B E)";
   return notes.join(" ");
 }
 
-function guitarBassTracks(tracks: SongsterrTrack[] | undefined): SongsterrTrack[] {
-  return (tracks ?? []).filter((t) => isGuitarOrBassTrack(t.instrument));
+function guitarTracks(tracks: SongsterrTrack[] | undefined): SongsterrTrack[] {
+  return (tracks ?? []).filter((t) => isGuitarTrack(t.instrument));
 }
 
 function mapTracks(tracks: SongsterrTrack[] | undefined): SongTrack[] {
-  return guitarBassTracks(tracks).map((t) => ({
-    name: t.name ?? t.instrument ?? "Track",
+  return guitarTracks(tracks).map((t) => ({
+    name: t.name ?? t.instrument ?? "Guitar",
     instrument: t.instrument ?? "Guitar",
     tuning: t.tuning ?? [64, 59, 55, 50, 45, 40],
     difficulty: t.difficulty ?? null,
@@ -63,87 +63,37 @@ function mapTracks(tracks: SongsterrTrack[] | undefined): SongTrack[] {
 }
 
 function inferTabTypes(song: SongsterrSong): string[] {
-  const types: string[] = [];
-  const kinds = new Set(
-    guitarBassTracks(song.tracks).map((t) => classifyInstrument(t.instrument)),
-  );
-  if (kinds.has("guitar")) types.push("guitar");
-  if (kinds.has("bass")) types.push("bass");
+  const types: string[] = ["guitar"];
   if (song.hasChords) types.push("chords");
-  if (types.length === 0) types.push("guitar");
   return types;
 }
 
 function primaryTrack(song: SongsterrSong): SongsterrTrack | undefined {
-  const tracks = guitarBassTracks(song.tracks);
-  return (
-    tracks.find((t) => classifyInstrument(t.instrument) === "guitar") ??
-    tracks.find((t) => classifyInstrument(t.instrument) === "bass") ??
-    tracks[0]
-  );
+  const tracks = guitarTracks(song.tracks);
+  if (!tracks.length) return undefined;
+  const preferredIdx = song.popularTrackGuitar ?? song.defaultTrack;
+  if (preferredIdx != null && song.tracks?.[preferredIdx]) {
+    const preferred = song.tracks[preferredIdx];
+    if (isGuitarTrack(preferred.instrument)) return preferred;
+  }
+  // Prefer highest-viewed guitar track.
+  return [...tracks].sort((a, b) => (b.views ?? 0) - (a.views ?? 0))[0];
 }
 
 function practiceChordsFor(title: string, artist: string): string[] {
   const blob = `${title} ${artist}`.toLowerCase();
   if (blob.includes("blues")) return ["A7", "D7", "E7"];
   if (blob.includes("folk") || blob.includes("acoustic")) return ["G", "C", "D", "Em"];
-  if (blob.includes("metal") || blob.includes("sandman") || blob.includes("metallica"))
+  if (
+    blob.includes("metal") ||
+    blob.includes("sandman") ||
+    blob.includes("metallica") ||
+    blob.includes("iron maiden") ||
+    blob.includes("slayer")
+  ) {
     return ["Em", "G", "D", "C", "Am"];
+  }
   return ["G", "D", "Em", "C", "Am", "F"];
-}
-
-function practiceSections(song: SongsterrSong, chords: string[]): TabDetail["sections"] {
-  const track = primaryTrack(song);
-  const kind = classifyInstrument(track?.instrument) ?? "guitar";
-  const tuning = formatTuning(
-    track?.tuning ??
-      (kind === "bass" ? [43, 38, 33, 28] : [64, 59, 55, 50, 45, 40]),
-  );
-  const chordLine = chords.join("  ·  ");
-  const canvas =
-    kind === "bass"
-      ? [
-          "Blank tab canvas (standard 4-string bass):",
-          "G|------------------------------------------------|",
-          "D|------------------------------------------------|",
-          "A|------------------------------------------------|",
-          "E|------------------------------------------------|",
-        ]
-      : [
-          "Blank tab canvas (standard 6-string guitar):",
-          "e|------------------------------------------------|",
-          "B|------------------------------------------------|",
-          "G|------------------------------------------------|",
-          "D|------------------------------------------------|",
-          "A|------------------------------------------------|",
-          "E|------------------------------------------------|",
-        ];
-
-  return [
-    {
-      name: "Practice chord map",
-      lines: [
-        `Instrument focus: ${kind}`,
-        `Key focus chords: ${chordLine}`,
-        "",
-        "This is a Fretfind practice sheet built from public Songsterr metadata",
-        "(title, artist, guitar/bass tracks, tunings) — not a scraped transcription.",
-        "Fretfind is guitar + bass only; other instruments are omitted.",
-        "",
-        `Suggested loop: | ${chords[0] ?? "G"} | ${chords[1] ?? "D"} | ${chords[2] ?? "Em"} | ${chords[3] ?? "C"} |`,
-      ],
-    },
-    {
-      name: "Track notes",
-      lines: [
-        `Primary track: ${track?.name ?? (kind === "bass" ? "Bass" : "Guitar")}`,
-        `Tuning: ${tuning}`,
-        track?.difficulty != null ? `Difficulty (Songsterr): ${track.difficulty}` : "",
-        "",
-        ...canvas,
-      ].filter(Boolean),
-    },
-  ];
 }
 
 async function fetchJson<T>(url: string): Promise<T | null> {
@@ -167,20 +117,21 @@ function applyFilter(
   results: SearchResult[],
   filter: InstrumentFilter,
 ): SearchResult[] {
-  if (filter === "all") return results;
+  // Always drop any residual bass-tagged demos.
+  const guitarish = results.filter(
+    (r) => r.tabTypes.includes("guitar") || r.tabTypes.includes("chords"),
+  );
+  if (filter === "all") return guitarish;
   if (filter === "demo") {
-    return results.filter((r) => r.source === "demo" || r.sample);
+    return guitarish.filter((r) => r.source === "demo" || r.sample);
   }
   if (filter === "chords") {
-    return results.filter((r) => r.tabTypes.includes("chords") || r.hasChords);
+    return guitarish.filter((r) => r.tabTypes.includes("chords") || r.hasChords);
   }
   if (filter === "guitar") {
-    return results.filter((r) => r.tabTypes.includes("guitar"));
+    return guitarish.filter((r) => r.tabTypes.includes("guitar"));
   }
-  if (filter === "bass") {
-    return results.filter((r) => r.tabTypes.includes("bass"));
-  }
-  return results;
+  return guitarish;
 }
 
 export async function searchTabs(
@@ -194,12 +145,7 @@ export async function searchTabs(
 }> {
   const q = query.trim();
   const filter = parseInstrumentFilter(filterRaw);
-  const demo = listDemoResults(q).map((r) => ({
-    ...r,
-    tabTypes: r.tabTypes.includes("guitar")
-      ? r.tabTypes
-      : ["guitar", ...r.tabTypes.filter((t) => t !== "tabs")],
-  }));
+  const demo = listDemoResults(q);
 
   if (!q) {
     return {
@@ -207,7 +153,7 @@ export async function searchTabs(
       mode: "demo",
       filter,
       notice:
-        "Guitar & bass only. Try a song or artist — sample practice sheets show until you search.",
+        "Guitar only. Try a song or artist — sample practice tabs show until you search.",
     };
   }
 
@@ -216,7 +162,7 @@ export async function searchTabs(
       results: applyFilter(demo, filter),
       mode: "demo",
       filter,
-      notice: "Demo mode (FRETFIND_FORCE_MOCK). Showing Fretfind guitar/bass practice sheets only.",
+      notice: "Demo mode (FRETFIND_FORCE_MOCK). Showing Fretfind guitar practice tabs only.",
     };
   }
 
@@ -229,14 +175,14 @@ export async function searchTabs(
       mode: "demo",
       filter,
       notice:
-        "Songsterr search was unavailable — showing Fretfind sample guitar/bass sheets instead.",
+        "Songsterr search was unavailable — showing Fretfind sample guitar tabs instead.",
     };
   }
 
   const live: SearchResult[] = data
-    .filter((song) => songHasGuitarOrBass(song.tracks))
+    .filter((song) => songHasGuitar(song.tracks))
     .map((song) => {
-      const gb = guitarBassTracks(song.tracks);
+      const gt = guitarTracks(song.tracks);
       return {
         id: String(song.songId),
         title: song.title,
@@ -245,7 +191,7 @@ export async function searchTabs(
         hasPlayer: Boolean(song.hasPlayer),
         tabTypes: inferTabTypes(song),
         source: "songsterr" as const,
-        difficulty: gb.find((t) => t.difficulty != null)?.difficulty ?? null,
+        difficulty: gt.find((t) => t.difficulty != null)?.difficulty ?? null,
         sample: false,
       };
     });
@@ -256,7 +202,7 @@ export async function searchTabs(
     mode: "live",
     filter,
     notice:
-      "Guitar & bass results from Songsterr’s public song API, plus Fretfind practice sheets.",
+      "Guitar results from Songsterr’s public song API, plus Fretfind practice tabs.",
   };
 }
 
@@ -267,8 +213,8 @@ export async function getTab(id: string): Promise<TabDetail | null> {
       ...demo,
       tabTypes: demo.tabTypes.includes("guitar")
         ? demo.tabTypes
-        : ["guitar", ...demo.tabTypes.filter((t) => t !== "tabs")],
-      tracks: demo.tracks.filter((t) => isGuitarOrBassTrack(t.instrument)),
+        : ["guitar", ...demo.tabTypes.filter((t) => t !== "tabs" && t !== "bass")],
+      tracks: demo.tracks.filter((t) => isGuitarTrack(t.instrument)),
     };
   }
 
@@ -278,10 +224,12 @@ export async function getTab(id: string): Promise<TabDetail | null> {
     `${SONGSTERR_SONG}/${encodeURIComponent(id)}`,
   );
   if (!song || !song.songId) return null;
-  if (!songHasGuitarOrBass(song.tracks)) return null;
+  if (!songHasGuitar(song.tracks)) return null;
 
   const chords = practiceChordsFor(song.title, song.artist);
   const tracks = mapTracks(song.tracks);
+  const track = primaryTrack(song);
+  const tuning = formatTuning(track?.tuning ?? [64, 59, 55, 50, 45, 40]);
   const slugArtist = song.artist.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const slugTitle = song.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
@@ -295,10 +243,17 @@ export async function getTab(id: string): Promise<TabDetail | null> {
     tabTypes: inferTabTypes(song),
     tracks,
     chords,
-    sections: practiceSections(song, chords),
+    sections: buildPracticeSections(
+      song.title,
+      song.artist,
+      chords,
+      track?.name ?? "Guitar",
+      tuning,
+      track?.difficulty,
+    ),
     sample: false,
     attribution:
-      "Metadata via Songsterr public JSON API (guitar/bass tracks only). Practice sheet authored by Fretfind.",
+      "Metadata via Songsterr public JSON API (guitar tracks only). Practice tab authored by Fretfind from metadata + open chord fingerings — not a scraped transcription.",
     songsterrUrl: `https://www.songsterr.com/a/wsa/${slugArtist}-${slugTitle}-tab-s${song.songId}`,
   };
 }

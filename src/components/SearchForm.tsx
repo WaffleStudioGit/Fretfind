@@ -32,7 +32,7 @@ export function SearchForm({
   return (
     <form onSubmit={onSubmit} className={`w-full ${large ? "max-w-2xl" : "max-w-xl"}`}>
       <label className="sr-only" htmlFor="fretfind-search">
-        Search guitar and bass tabs
+        Search guitar tabs
       </label>
       <div
         className="flex overflow-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-raised)]"
@@ -44,7 +44,7 @@ export function SearchForm({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           autoFocus={autoFocus}
-          placeholder="Search guitar & bass songs, artists…"
+          placeholder="Search guitar songs, artists…"
           className={`min-w-0 flex-1 bg-transparent px-4 text-[var(--fg)] outline-none placeholder:text-[var(--fg-dim)] ${
             large ? "py-4 text-base md:text-lg" : "py-3 text-sm"
           }`}

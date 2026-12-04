@@ -21,8 +21,7 @@ export default async function ChordsPage({ searchParams }: Props) {
       <p className="mt-1 text-sm text-[var(--fg-dim)]">
         {stats.voicings.toLocaleString()} chord qualities ·{" "}
         {stats.positions.toLocaleString()} fingerings from open chords-db.
-        Fretfind is guitar &amp; bass only — this library covers guitar voicings
-        for chord practice.
+        Guitar voicings for chord practice — Fretfind is guitar-only.
       </p>
 
       <form className="mt-6 max-w-md">

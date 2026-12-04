@@ -18,7 +18,7 @@ export default async function SearchPage({ searchParams }: Props) {
       <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold">
-            Search guitar &amp; bass
+            Search guitar tabs
           </h1>
           <p className="mt-1 text-sm text-[var(--fg-dim)]">
             {notice ?? "Results"}

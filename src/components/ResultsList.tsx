@@ -9,7 +9,7 @@ export function ResultsList({ results }: Props) {
   if (results.length === 0) {
     return (
       <p className="rounded-md border border-[var(--border)] bg-[var(--bg-soft)] px-4 py-8 text-center text-[var(--fg-dim)]">
-        No guitar or bass tabs found. Try another artist, song, or filter.
+        No guitar tabs found. Try another artist, song, or filter.
       </p>
     );
   }

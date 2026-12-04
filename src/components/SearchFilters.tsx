@@ -4,7 +4,6 @@ import type { InstrumentFilter } from "@/lib/instruments";
 const FILTERS: { id: InstrumentFilter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "guitar", label: "Guitar" },
-  { id: "bass", label: "Bass" },
   { id: "chords", label: "Chords" },
   { id: "demo", label: "Sample" },
 ];
