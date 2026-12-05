@@ -22,7 +22,7 @@ export function SiteNav({ viewerName }: Props) {
           className="brand-home shrink-0 leading-none transition opacity-95 hover:opacity-100 md:order-last"
           aria-label="Fretfind home"
         >
-          <BrandMark size="sm" withWordmark={false} />
+          <BrandMark size="sm" withWordmark showMark={false} />
         </Link>
         <nav
           className="hidden min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-sm md:flex [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
