@@ -16,50 +16,10 @@ const MARK = {
 } as const;
 
 const WORD = {
-  lg: {
-    src: "/brand/fretfind-logo.png",
-    width: 789,
-    height: 231,
-    className: "h-10 w-auto object-contain object-left",
-  },
-  hero: {
-    src: "/brand/fretfind-logo.png",
-    width: 789,
-    height: 231,
-    className: "h-12 w-auto object-contain object-left md:h-[4.25rem]",
-  },
+  sm: { height: 26, className: "brand-wordmark-img h-[1.55rem] w-auto sm:h-7" },
+  lg: { height: 40, className: "brand-wordmark-img h-10 w-auto" },
+  hero: { height: 72, className: "brand-wordmark-img h-12 w-auto md:h-[4.25rem]" },
 } as const;
-
-/** Crisp header wordmark — CSS text + orange swoosh (avoids soft PNG downscales). */
-function HeaderWordmark() {
-  return (
-    <span className="brand-wordmark-text" aria-label="FretFind">
-      <span className="brand-wordmark-text-label" aria-hidden="true">
-        Fret
-        <span className="brand-wordmark-accent">
-          F
-          <svg
-            className="brand-wordmark-swoosh"
-            viewBox="0 0 28 8"
-            width="28"
-            height="8"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path
-              d="M2 5.5 C9 7.5 16 7.2 26 3.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.25"
-              strokeLinecap="round"
-            />
-          </svg>
-        </span>
-        ind
-      </span>
-    </span>
-  );
-}
 
 export function BrandMark({
   size = "sm",
@@ -68,9 +28,9 @@ export function BrandMark({
   showMark,
 }: Props) {
   const mark = MARK[size];
+  const word = WORD[size];
   const showWord = withWordmark ?? size !== "sm";
   const showFf = showMark ?? size !== "sm";
-  const useTextWordmark = size === "sm" && showWord;
 
   return (
     <span
@@ -87,15 +47,14 @@ export function BrandMark({
           className={`${mark.className} shrink-0 object-contain ${size === "sm" ? "" : "rounded-md"}`}
         />
       ) : null}
-      {useTextWordmark ? <HeaderWordmark /> : null}
-      {!useTextWordmark && showWord && size !== "sm" ? (
+      {showWord ? (
         <Image
-          src={WORD[size].src}
+          src="/brand/fretfind-logo.png"
           alt="FretFind"
-          width={WORD[size].width}
-          height={WORD[size].height}
-          priority={size === "hero"}
-          className={WORD[size].className}
+          width={789}
+          height={231}
+          priority={size === "hero" || size === "sm"}
+          className={`${word.className} object-contain object-left`}
         />
       ) : null}
     </span>
