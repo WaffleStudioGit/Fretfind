@@ -41,34 +41,65 @@ export default function AccountPage() {
 
   return (
     <div className="shell py-8">
-      <div className="shell-form">
-      <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold">
-        Account
-      </h1>
-      <p className="mt-2 text-sm text-[var(--fg-muted)]">
-        Optional. Search, practice tabs, chords, and themes work without signing in.
-        Local saves stay in this browser; with MySQL configured, login syncs favorites
-        to the cloud.
-      </p>
+      <div className="grid gap-8 lg:grid-cols-2 lg:items-start xl:gap-10">
+        <div className="min-w-0">
+          <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold md:text-4xl">
+            Account
+          </h1>
+          <p className="mt-2 text-sm text-[var(--fg-muted)] md:text-base">
+            Optional. Search, practice tabs, chords, and themes work without signing in.
+            Local saves stay in this browser; with MySQL configured, login syncs favorites
+            to the cloud.
+          </p>
 
-      {!ready ? (
-        <p className="mt-8 text-[var(--fg-dim)]">Loading…</p>
-      ) : (
-        <>
-          <div
-            className={`mt-4 rounded-md border px-3 py-2 text-sm ${
-              dbAvailable
-                ? "border-[var(--aqua)]/40 bg-[var(--bg-soft)] text-[var(--fg)]"
-                : "border-[var(--yellow)]/50 bg-[var(--bg-soft)] text-[var(--fg)]"
-            }`}
-          >
-            {dbAvailable
-              ? "MySQL is configured — cloud accounts are available."
-              : "MySQL is not configured yet. Paste credentials into htdocs/api/config.local.php (see config.example.php) and import migrations/schema-mysql.sql. Until then, everything still works with localStorage."}
+          {!ready ? (
+            <p className="mt-8 text-[var(--fg-dim)]">Loading…</p>
+          ) : (
+            <div
+              className={`mt-6 rounded-md border px-4 py-3 text-sm ${
+                dbAvailable
+                  ? "border-[var(--aqua)]/40 bg-[var(--bg-soft)] text-[var(--fg)]"
+                  : "border-[var(--yellow)]/50 bg-[var(--bg-soft)] text-[var(--fg)]"
+              }`}
+            >
+              {dbAvailable
+                ? "MySQL is configured — cloud accounts are available."
+                : "MySQL is not configured yet. Paste credentials into htdocs/api/config.local.php (see config.example.php) and import migrations/schema-mysql.sql. Until then, everything still works with localStorage."}
+            </div>
+          )}
+
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            <Link
+              href="/saved/"
+              className="rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-4 transition hover:border-[var(--accent)]"
+            >
+              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--fg-muted)]">
+                My tabs
+              </div>
+              <p className="mt-1 text-sm text-[var(--fg)]">
+                Open saved favorites and recent searches.
+              </p>
+            </Link>
+            <Link
+              href="/search/"
+              className="rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-4 transition hover:border-[var(--accent)]"
+            >
+              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--fg-muted)]">
+                Search
+              </div>
+              <p className="mt-1 text-sm text-[var(--fg)]">
+                Find guitar tabs and practice sheets.
+              </p>
+            </Link>
           </div>
 
-          {user ? (
-            <section className="mt-8 rounded-md border border-[var(--border)] bg-[var(--bg-raised)] p-4">
+          {error && <p className="mt-4 text-sm text-[var(--red)]">{error}</p>}
+          {message && <p className="mt-4 text-sm text-[var(--aqua)]">{message}</p>}
+        </div>
+
+        <div className="min-w-0 lg:sticky lg:top-16">
+          {!ready ? null : user ? (
+            <section className="h-full rounded-md border border-[var(--border)] bg-[var(--bg-raised)] p-5 shadow-[var(--shadow-soft)] sm:p-6">
               <p className="text-sm text-[var(--fg-dim)]">Signed in as</p>
               <p className="mt-1 text-lg font-semibold text-[var(--fg)]">{user.username}</p>
               <p className="text-sm text-[var(--fg-muted)]">{user.email}</p>
@@ -89,7 +120,7 @@ export default function AccountPage() {
               </div>
             </section>
           ) : (
-            <section className="mt-8">
+            <section className="h-full rounded-md border border-[var(--border)] bg-[var(--bg-raised)] p-5 shadow-[var(--shadow-soft)] sm:p-6">
               <div className="mb-4 flex gap-2">
                 <button
                   type="button"
@@ -107,10 +138,7 @@ export default function AccountPage() {
                 </button>
               </div>
 
-              <form
-                onSubmit={onSubmit}
-                className="space-y-3 rounded-md border border-[var(--border)] bg-[var(--bg-raised)] p-4"
-              >
+              <form onSubmit={onSubmit} className="mx-auto w-full max-w-md space-y-3 lg:mx-0 lg:max-w-none">
                 {mode === "login" ? (
                   <label className="block text-sm">
                     <span className="text-[var(--fg-muted)]">Username or email</span>
@@ -173,11 +201,7 @@ export default function AccountPage() {
               </form>
             </section>
           )}
-
-          {error && <p className="mt-4 text-sm text-[var(--red)]">{error}</p>}
-          {message && <p className="mt-4 text-sm text-[var(--aqua)]">{message}</p>}
-        </>
-      )}
+        </div>
       </div>
     </div>
   );

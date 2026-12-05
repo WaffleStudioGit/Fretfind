@@ -40,8 +40,8 @@ function SearchInner() {
 
   return (
     <div className="shell py-8">
-      <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
+      <div className="mb-6 grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] lg:items-end">
+        <div className="min-w-0">
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold">
             Search guitar
           </h1>
@@ -50,7 +50,7 @@ function SearchInner() {
             {!loading && (mode === "live" ? " · live API" : " · demo catalog")}
           </p>
         </div>
-        <SearchForm initialQuery={q} instrument={filter} showRecent />
+        <SearchForm initialQuery={q} instrument={filter} showRecent fluid />
       </div>
 
       <SearchFilters query={q} active={filter} />

@@ -15,41 +15,32 @@ export function ResultsList({ results }: Props) {
   }
 
   return (
-    <div className="overflow-hidden rounded-md border border-[var(--border)]">
-      <div className="hidden grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_80px_90px_100px] gap-3 border-b border-[var(--border)] bg-[var(--bg-soft)] px-4 py-2 text-xs uppercase tracking-wide text-[var(--fg-dim)] md:grid">
-        <span>Song</span>
-        <span>Artist</span>
-        <span>Type</span>
-        <span>Source</span>
-        <span className="text-right">Diff</span>
-      </div>
-      <ul className="divide-y divide-[var(--border)] bg-[var(--bg-raised)]">
-        {results.map((item) => (
-          <li key={`${item.source}-${item.id}`}>
-            <Link
-              href={`/tab/?id=${encodeURIComponent(item.id)}`}
-              className="grid grid-cols-1 gap-1 px-4 py-3 transition hover:bg-[var(--bg-soft)] md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_80px_90px_100px] md:items-center md:gap-3"
-            >
-              <span className="truncate font-medium text-[var(--fg)]">
-                {item.title}
-                {item.sample && (
-                  <span className="ml-2 text-xs font-normal text-[var(--yellow)]">
-                    sample
-                  </span>
-                )}
-              </span>
-              <span className="truncate text-[var(--fg-dim)]">{item.artist}</span>
-              <span className="text-xs uppercase text-[var(--aqua)]">
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+      {results.map((item) => (
+        <li key={`${item.source}-${item.id}`} className="min-w-0">
+          <Link
+            href={`/tab/?id=${encodeURIComponent(item.id)}`}
+            className="flex h-full flex-col rounded-md border border-[var(--border-strong)] bg-[var(--bg-raised)] px-4 py-3.5 shadow-[var(--shadow)] transition hover:border-[var(--accent)]"
+          >
+            <span className="font-medium text-[var(--fg)]">
+              {item.title}
+              {item.sample && (
+                <span className="ml-2 text-xs font-normal text-[var(--yellow)]">
+                  sample
+                </span>
+              )}
+            </span>
+            <span className="mt-1 text-sm text-[var(--fg-dim)]">{item.artist}</span>
+            <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--fg-muted)]">
+              <span className="uppercase tracking-wide text-[var(--aqua)]">
                 {item.tabTypes.join(" · ") || "guitar"}
               </span>
-              <span className="text-xs text-[var(--fg-dim)]">{item.source}</span>
-              <span className="text-left text-xs text-[var(--fg-dim)] md:text-right">
-                {item.difficulty != null ? `★ ${item.difficulty}` : "—"}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+              <span>{item.source}</span>
+              <span>{item.difficulty != null ? `★ ${item.difficulty}` : "—"}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
