@@ -14,7 +14,7 @@ export default function HomePage() {
           <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-end">
             <div className="min-w-0">
               <div className="hero-glow">
-                <BrandMark size="hero" />
+                <BrandMark size="hero" withWordmark />
               </div>
               <p className="hero-sub mt-5 max-w-2xl text-base text-[var(--fg-dim)] md:text-lg">
                 Guitar tabs &amp; chords — readable practice tabs with real fret
