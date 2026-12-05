@@ -54,7 +54,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Fretfind",
-    // Translucent status bar + viewport-fit=cover; .site-header pads with safe-area-inset-top
+    // Translucent + viewport-fit=cover; fixed .site-header paints/pads safe-area-inset-top
     statusBarStyle: "black-translucent",
   },
   other: {
