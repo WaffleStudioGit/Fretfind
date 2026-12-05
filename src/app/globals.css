@@ -158,45 +158,9 @@ a {
   border-radius: 0;
 }
 
-/* Crisp header wordmark: Syne text + orange swoosh (no PNG soft-downscale). */
-.brand-wordmark-text {
-  display: inline-flex;
-  align-items: center;
-  height: 28px;
-  line-height: 1;
-  filter: none !important;
-  opacity: 1 !important;
-  transform: none;
-  text-shadow: none;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-.brand-wordmark-text-label {
-  position: relative;
-  display: inline-block;
-  font-family: var(--font-display), "Syne", sans-serif;
-  font-weight: 800;
-  font-size: 1.125rem; /* 18px — integer, sharp */
-  letter-spacing: -0.02em;
-  color: var(--fg);
-  line-height: 1;
-}
-
-.brand-wordmark-accent {
-  position: relative;
-  display: inline-block;
-}
-
-.brand-wordmark-swoosh {
-  position: absolute;
-  left: -0.55em;
-  bottom: -0.22em;
-  width: 1.55em;
-  height: 0.45em;
-  color: var(--accent);
-  pointer-events: none;
-  overflow: visible;
+/* Concept-01 cream/orange wordmark image in header (PNG + SVG companion). */
+.brand-wordmark-img {
+  display: block;
 }
 
 /* Top chrome: FIXED (not sticky). Sticky + padding-top still rubber-bands under the
@@ -426,13 +390,9 @@ a {
   outline: none;
 }
 
-/* Theme remaps for PNG marks (hero); header uses crisp CSS text (no filter). */
+/* Theme remaps for concept-01 wordmark / FF marks (cream → dark on light theme). */
 [data-brand-slot="logo"] img {
   filter: var(--brand-filter, none);
-}
-
-[data-brand-slot="logo"] .brand-wordmark-text {
-  filter: none !important;
 }
 
 .sr-only {
