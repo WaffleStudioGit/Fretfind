@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { playMetronomeClick } from "@/lib/audio/tones";
 
 type Props = {
   className?: string;
@@ -22,7 +23,6 @@ export function Metronome({
   const [bpmLocal, setBpmLocal] = useState(100);
   const [runningLocal, setRunningLocal] = useState(false);
   const [beat, setBeat] = useState(0);
-  const audioRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<number | null>(null);
 
   const bpm = bpmProp ?? bpmLocal;
@@ -41,27 +41,6 @@ export function Metronome({
     else setRunningLocal(value);
   }
 
-  function ctx() {
-    if (!audioRef.current) audioRef.current = new AudioContext();
-    return audioRef.current;
-  }
-
-  function click(strong: boolean) {
-    const ac = ctx();
-    const osc = ac.createOscillator();
-    const gain = ac.createGain();
-    osc.type = "square";
-    osc.frequency.value = strong ? 1200 : 880;
-    gain.gain.value = 0.0001;
-    osc.connect(gain);
-    gain.connect(ac.destination);
-    const t = ac.currentTime;
-    gain.gain.exponentialRampToValueAtTime(0.12, t + 0.001);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
-    osc.start(t);
-    osc.stop(t + 0.07);
-  }
-
   useEffect(() => {
     if (!running) {
       if (timerRef.current) window.clearInterval(timerRef.current);
@@ -70,14 +49,14 @@ export function Metronome({
     }
     const ms = Math.max(200, Math.round(60000 / bpm));
     let n = 0;
-    click(true);
+    playMetronomeClick(true);
     setBeat(0);
     onBeat?.(0);
     timerRef.current = window.setInterval(() => {
       n = (n + 1) % 4;
       setBeat(n);
       onBeat?.(n);
-      click(n === 0);
+      playMetronomeClick(n === 0);
     }, ms);
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
@@ -88,7 +67,6 @@ export function Metronome({
   useEffect(() => {
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
-      audioRef.current?.close().catch(() => undefined);
     };
   }, []);
 

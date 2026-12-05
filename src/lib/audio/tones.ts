@@ -67,6 +67,52 @@ export function playChordSymbol(symbol: string) {
   });
 }
 
+/** Soft practice metronome tick (woodblock-ish). Prefer over harsh square. */
+export function playMetronomeClick(strong = false) {
+  const ac = getAudioCtx();
+  const t = ac.currentTime;
+  const dur = strong ? 0.055 : 0.042;
+
+  const osc = ac.createOscillator();
+  const gain = ac.createGain();
+  const filter = ac.createBiquadFilter();
+  osc.type = "sine";
+  osc.frequency.value = strong ? 980 : 740;
+  filter.type = "bandpass";
+  filter.frequency.value = strong ? 1400 : 1100;
+  filter.Q.value = 3.2;
+  gain.gain.value = 0.0001;
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(ac.destination);
+  gain.gain.exponentialRampToValueAtTime(strong ? 0.14 : 0.09, t + 0.002);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.start(t);
+  osc.stop(t + dur + 0.01);
+
+  // Brief soft noise for wood character without harsh square edge.
+  const noiseLen = Math.floor(ac.sampleRate * 0.03);
+  const buffer = ac.createBuffer(1, noiseLen, ac.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < noiseLen; i += 1) {
+    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (noiseLen * 0.22));
+  }
+  const noise = ac.createBufferSource();
+  const nGain = ac.createGain();
+  const nFilter = ac.createBiquadFilter();
+  noise.buffer = buffer;
+  nFilter.type = "bandpass";
+  nFilter.frequency.value = strong ? 2200 : 1600;
+  nFilter.Q.value = 1.4;
+  nGain.gain.value = strong ? 0.045 : 0.028;
+  noise.connect(nFilter);
+  nFilter.connect(nGain);
+  nGain.connect(ac.destination);
+  noise.start(t);
+  noise.stop(t + 0.035);
+}
+
+/** @deprecated Prefer playMetronomeClick for practice UI. */
 export function playClick(strong = false) {
-  playTone(strong ? 1200 : 880, 0.05, "square");
+  playMetronomeClick(strong);
 }
