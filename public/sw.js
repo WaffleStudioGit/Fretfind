@@ -1,5 +1,5 @@
 /* Fretfind offline cache — demos + shell assets */
-const CACHE = "fretfind-v1";
+const CACHE = "fretfind-v2-ff";
 const PRECACHE = [
   "/",
   "/search/",
@@ -9,9 +9,10 @@ const PRECACHE = [
   "/editor/",
   "/manifest.webmanifest",
   "/health.txt",
-  "/brand/fretfind-icon.svg",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
+  "/brand/fretfind-ff.svg",
+  "/icons/icon-ff-192.png",
+  "/icons/icon-ff-512.png",
+  "/icons/apple-touch-icon-ff.png",
 ];
 
 self.addEventListener("install", (event) => {
