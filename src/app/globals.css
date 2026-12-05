@@ -398,47 +398,100 @@ a {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  overflow: hidden;
+  overflow-x: hidden;
   background: var(--bg-deep);
 }
 
-.tab-sheet-frame {
+.tab-sheet-frame,
+.tab-section-play,
+.tab-block {
   min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .tab-pre {
   display: block;
   width: 100%;
   max-width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  min-width: 0;
+  /* Never sideways-scroll the main tab flow — systems wrap vertically instead */
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
   tab-size: 4;
   -moz-tab-size: 4;
 }
 
 .tab-pre-staff {
   line-height: 1.45;
-  overflow-x: hidden;
+}
+
+.tab-pre-plain {
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .tab-staff-vertical {
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 1.25rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tab-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
 }
 
 .tab-system {
   min-width: 0;
   max-width: 100%;
+  overflow-x: hidden;
 }
 
 .tab-cues-inline {
   margin-bottom: 0.35rem;
   padding: 0.15rem 0.15rem 0.25rem;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.tab-cue-line,
+.tab-staff-line {
+  white-space: pre;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .tab-staff-line + .tab-staff-line {
   margin-top: 0.05em;
+}
+
+.tab-lead,
+.tab-trail {
+  min-width: 0;
+  padding: 0 0.15rem;
+}
+
+.tab-lead-line,
+.tab-trail-line {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 0.85em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.tab-inline-marker {
+  margin: 0.35rem 0 0.15rem;
+  color: var(--fg-dim);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .tab-fret {
