@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Syne } from "next/font/google";
+import { Providers } from "@/components/Providers";
 import { SiteNav } from "@/components/SiteNav";
 import { ThemeScript } from "@/components/ThemeScript";
 import "./globals.css";
@@ -58,16 +59,19 @@ export default function RootLayout({
       <body
         className={`${display.variable} ${body.variable} ${mono.variable} antialiased`}
       >
-        <SiteNav viewerName={null} />
-        <main>{children}</main>
-        <footer className="mx-auto mt-16 max-w-6xl border-t border-[var(--border)] px-4 py-8 text-xs text-[var(--fg-dim)] print:hidden">
-          <p>
-            Fretfind — solo guitar practice. Songsterr metadata via PHP proxy;
-            tabs authored from open chord fingerings. Tools: transpose, capo,
-            metronome, tuning tones, auto-scroll, print. Press <kbd>?</kbd> for
-            shortcuts.
-          </p>
-        </footer>
+        <Providers>
+          <SiteNav />
+          <main>{children}</main>
+          <footer className="mx-auto mt-16 max-w-6xl border-t border-[var(--border)] px-4 py-8 text-xs text-[var(--fg-dim)] print:hidden">
+            <p>
+              Fretfind — solo guitar practice. Songsterr metadata via PHP proxy;
+              tabs authored from open chord fingerings. Optional account sync
+              when MySQL is configured. Tools: transpose, capo, metronome,
+              tuning tones, auto-scroll, print. Press <kbd>?</kbd> for
+              shortcuts.
+            </p>
+          </footer>
+        </Providers>
       </body>
     </html>
   );

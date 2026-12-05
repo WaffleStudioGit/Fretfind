@@ -1,1 +1,1 @@
-fretfind-static-deploy ok 2026-12-04T23:23Z polish2
+fretfind-static-deploy ok 2026-12-05T01:11Z accounts
