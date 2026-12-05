@@ -244,7 +244,10 @@
 html {
   scroll-behavior: smooth;
   max-width: 100%;
+  /* clip X only; pair with overflow-y so clip does not force a body scrollport
+     that fights viewport-fixed chrome / safe-area on iOS standalone */
   overflow-x: clip;
+  overflow-y: scroll;
 }
 
 body {
@@ -261,6 +264,13 @@ body {
     linear-gradient(180deg, var(--bg-deep) 0%, var(--bg) 38%, var(--bg-deep) 100%);
   background-attachment: fixed;
   transition: background-color 160ms ease, color 160ms ease;
+}
+
+/* Standalone PWA: reduce rubber-band fighting the fixed top chrome */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html {
+    overscroll-behavior-y: none;
+  }
 }
 
 main {
@@ -308,9 +318,16 @@ a {
   border-radius: 0;
 }
 
-/* Sticky top bar: paint under Dynamic Island / status bar, keep controls below notch.
-   constant() = older iOS; env() = modern. Outer sticky fills the unsafe area; inner row stays clear. */
+/* Top chrome: FIXED (not sticky). Sticky + padding-top still rubber-bands under the
+   Dynamic Island on iOS standalone — padding moves with the sticky box during overscroll.
+   Fixed anchors to the visual viewport; opaque pad paints the unsafe top inset. */
 .site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* Solid undercoat so status-bar region never shows page content during bounce */
+  background-color: var(--bg);
   padding-top: constant(safe-area-inset-top);
   padding-top: env(safe-area-inset-top, 0px);
   padding-right: constant(safe-area-inset-right);
@@ -319,8 +336,29 @@ a {
   padding-left: env(safe-area-inset-left, 0px);
 }
 
+.site-header-inner {
+  background-color: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Flow spacer matching fixed header height (inner row + safe-area pad) */
+.site-header-offset {
+  flex-shrink: 0;
+  height: calc(2.75rem + constant(safe-area-inset-top));
+  height: calc(2.75rem + env(safe-area-inset-top, 0px));
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .site-header-offset {
+    height: calc(3rem + constant(safe-area-inset-top));
+    height: calc(3rem + env(safe-area-inset-top, 0px));
+  }
+}
+
 .chord-strip {
-  /* Sit just under sticky site-header (h-11 / sm:h-12) + safe-area */
+  /* Sit just under fixed site-header (h-11 / sm:h-12) + safe-area */
   top: calc(2.75rem + constant(safe-area-inset-top));
   top: calc(2.75rem + env(safe-area-inset-top, 0px));
 }
@@ -760,6 +798,7 @@ html.stage-mode body {
 }
 
 html.stage-mode .site-header,
+html.stage-mode .site-header-offset,
 html.stage-mode .app-footer,
 html.stage-mode .mobile-bottom-nav,
 html.stage-mode .stage-hide {
@@ -785,6 +824,7 @@ html.stage-mode .chord-strip {
   }
 
   .site-header,
+  .site-header-offset,
   .tab-toolbar,
   .mobile-bottom-nav,
   .print\:hidden,
