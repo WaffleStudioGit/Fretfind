@@ -610,9 +610,9 @@ a {
   background: color-mix(in srgb, var(--bg) 96%, transparent);
   backdrop-filter: blur(12px);
   /* Top padding for tap targets; bottom includes iOS home-indicator inset */
-  padding-top: 0.45rem;
+  padding-top: 0.5rem;
   padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
-  padding-bottom: max(0.55rem, env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
   padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
 }
@@ -672,13 +672,14 @@ a {
 }
 
 @media (max-width: 767px) {
-  /* Nav ~3.1rem + paddings ~1rem + home indicator — keep last cards clear */
+  /* Nav content + chrome + home indicator — keep last cards fully clear */
   .app-main {
-    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px));
   }
 
   .app-footer {
-    margin-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    margin-bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: 0.5rem;
   }
 }
 
