@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="Fretfind">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="FretFind">
   <!-- Bare FF mark — no plate/frame, cream + orange only -->
   <g transform="translate(64 66) skewX(-12) translate(-64 -66)">
     <path fill="#f0e6d2" d="M28 28h42v13.5H45.5V52H66v12.5H45.5V100H28V28z"/>

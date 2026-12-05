@@ -1,6 +1,6 @@
 import type { SearchResult, TabDetail } from "./types";
 
-/** Original Fretfind practice sheets — not scraped; used as local demo/fallback. */
+/** Original FretFind practice sheets — not scraped; used as local demo/fallback. */
 const DEMO: TabDetail[] = [
   {
     id: "demo-amazing-grace",
@@ -58,7 +58,7 @@ const DEMO: TabDetail[] = [
       },
     ],
     sample: true,
-    attribution: "Original Fretfind practice arrangement of a public-domain hymn.",
+    attribution: "Original FretFind practice arrangement of a public-domain hymn.",
   },
   {
     id: "demo-scarborough",
@@ -105,12 +105,12 @@ const DEMO: TabDetail[] = [
       },
     ],
     sample: true,
-    attribution: "Original Fretfind practice arrangement of a traditional ballad.",
+    attribution: "Original FretFind practice arrangement of a traditional ballad.",
   },
   {
     id: "demo-blues-a",
     title: "Twelve-Bar Blues in A",
-    artist: "Fretfind Practice",
+    artist: "FretFind Practice",
     source: "demo",
     hasChords: true,
     hasPlayer: false,
@@ -157,12 +157,12 @@ const DEMO: TabDetail[] = [
       },
     ],
     sample: true,
-    attribution: "Original Fretfind blues practice worksheet.",
+    attribution: "Original FretFind blues practice worksheet.",
   },
   {
     id: "demo-folk-g",
     title: "Campfire Progression in G",
-    artist: "Fretfind Practice",
+    artist: "FretFind Practice",
     source: "demo",
     hasChords: true,
     hasPlayer: false,
@@ -200,12 +200,12 @@ const DEMO: TabDetail[] = [
       },
     ],
     sample: true,
-    attribution: "Original Fretfind beginner practice sheet.",
+    attribution: "Original FretFind beginner practice sheet.",
   },
   {
     id: "demo-ode-joy",
     title: "Ode to Joy (Melody Tab)",
-    artist: "Beethoven (PD) / Fretfind",
+    artist: "Beethoven (PD) / FretFind",
     source: "demo",
     hasChords: true,
     hasPlayer: false,
@@ -246,12 +246,12 @@ const DEMO: TabDetail[] = [
       },
     ],
     sample: true,
-    attribution: "Original Fretfind melody tab of a public-domain theme.",
+    attribution: "Original FretFind melody tab of a public-domain theme.",
   },
   {
     id: "demo-em-chug",
     title: "Em Power-Chord Workout",
-    artist: "Fretfind Practice",
+    artist: "FretFind Practice",
     source: "demo",
     hasChords: true,
     hasPlayer: false,
@@ -291,12 +291,12 @@ const DEMO: TabDetail[] = [
       },
     ],
     sample: true,
-    attribution: "Original Fretfind metal-rhythm practice worksheet.",
+    attribution: "Original FretFind metal-rhythm practice worksheet.",
   },
   {
     id: "demo-long-vertical",
     title: "Long Form Practice (Vertical)",
-    artist: "Fretfind Practice",
+    artist: "FretFind Practice",
     source: "demo",
     hasChords: true,
     hasPlayer: false,
@@ -350,7 +350,7 @@ const DEMO: TabDetail[] = [
     ],
     sample: true,
     attribution:
-      "Original Fretfind long-form practice sheet — Verse/Chorus/Bridge merge into one vertical play flow.",
+      "Original FretFind long-form practice sheet — Verse/Chorus/Bridge merge into one vertical play flow.",
   },
 ];
 

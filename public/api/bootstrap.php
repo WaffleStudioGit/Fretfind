@@ -1,6 +1,6 @@
 <?php
 /**
- * Shared JSON helpers + optional PDO for Fretfind PHP APIs.
+ * Shared JSON helpers + optional PDO for FretFind PHP APIs.
  */
 
 function ff_json_headers(): void

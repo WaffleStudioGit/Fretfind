@@ -186,7 +186,7 @@ export async function searchTabs(
       results: applyFilter(demo, filter),
       mode: "demo",
       filter,
-      notice: "Demo mode (FRETFIND_FORCE_MOCK). Showing Fretfind guitar practice tabs only.",
+      notice: "Demo mode (FRETFIND_FORCE_MOCK). Showing FretFind guitar practice tabs only.",
     };
   }
 
@@ -200,7 +200,7 @@ export async function searchTabs(
       mode: "demo",
       filter,
       notice:
-        "Songsterr search was unavailable — showing Fretfind sample guitar tabs instead.",
+        "Songsterr search was unavailable — showing FretFind sample guitar tabs instead.",
     };
   }
 
@@ -227,7 +227,7 @@ export async function searchTabs(
     mode: "live",
     filter,
     notice:
-      "Guitar results from Songsterr’s public song API (via PHP proxy on static host), plus Fretfind practice tabs.",
+      "Guitar results from Songsterr’s public song API (via PHP proxy on static host), plus FretFind practice tabs.",
   };
 }
 
@@ -277,7 +277,7 @@ export async function getTab(id: string): Promise<TabDetail | null> {
     ),
     sample: false,
     attribution:
-      "Metadata via Songsterr public JSON API. Presented as one solo guitar practice sheet (not multi-track lead parts). Practice tab authored by Fretfind from metadata + open chord fingerings — not a scraped transcription.",
+      "Metadata via Songsterr public JSON API. Presented as one solo guitar practice sheet (not multi-track lead parts). Practice tab authored by FretFind from metadata + open chord fingerings — not a scraped transcription.",
     songsterrUrl: `https://www.songsterr.com/a/wsa/${slugArtist}-${slugTitle}-tab-s${song.songId}`,
   };
 }

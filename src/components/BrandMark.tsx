@@ -40,7 +40,7 @@ export function BrandMark({
       {showFf ? (
         <Image
           src={size === "sm" ? "/brand/fretfind-ff-bare.png" : "/brand/fretfind-ff-mark.png"}
-          alt={showWord ? "" : "Fretfind"}
+          alt={showWord ? "" : "FretFind"}
           width={mark.px}
           height={mark.px}
           priority={size === "hero" || size === "sm"}
@@ -50,7 +50,7 @@ export function BrandMark({
       {showWord ? (
         <Image
           src="/brand/fretfind-logo.png"
-          alt="Fretfind"
+          alt="FretFind"
           width={789}
           height={231}
           priority={size === "hero" || size === "sm"}

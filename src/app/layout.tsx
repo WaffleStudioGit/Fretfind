@@ -33,10 +33,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Fretfind — guitar tabs",
+  title: "FretFind — guitar tabs",
   description:
     "Search guitar tabs and chords, view practice tabs with real fret numbers and diagrams, and save favorites.",
-  applicationName: "Fretfind",
+  applicationName: "FretFind",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "Fretfind",
+    title: "FretFind",
     // Translucent + viewport-fit=cover; fixed .site-header paints/pads safe-area-inset-top
     statusBarStyle: "black-translucent",
   },
@@ -82,7 +82,7 @@ export default function RootLayout({
           <main className="app-main">{children}</main>
           <footer className="app-footer shell mt-16 border-t border-[var(--border)] py-8 text-xs text-[var(--fg-dim)] print:hidden">
             <p className="shell-prose">
-              Fretfind — solo guitar practice. Songsterr metadata via PHP proxy;
+              FretFind — solo guitar practice. Songsterr metadata via PHP proxy;
               tabs authored from open chord fingerings. Optional account sync
               available. Practice pack: tuner, follow-playhead, speed trainer,
               setlists, share URLs, stage mode, lefty diagrams, notes, PWA.

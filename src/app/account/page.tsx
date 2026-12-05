@@ -64,7 +64,7 @@ function AccountInner() {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start xl:gap-12">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--fg-muted)]">
-            Fretfind account
+            FretFind account
           </p>
           <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold md:text-4xl">
             Save tabs to the cloud

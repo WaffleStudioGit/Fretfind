@@ -197,7 +197,7 @@ export function buildArpeggioSection(chords: string[]): SheetSection {
 }
 
 export function buildMetalIntroPractice(chords: string[]): SheetSection {
-  // Em-centric chug practice for metal-tagged songs (original Fretfind exercise).
+  // Em-centric chug practice for metal-tagged songs (original FretFind exercise).
   const em = powerCol(chords.find((c) => /em/i.test(c)) ?? "Em");
   const g = powerCol(chords.find((c) => /^g$/i.test(c)) ?? chords[1] ?? "G");
   const cols: FretCol[] = [
@@ -224,7 +224,7 @@ export function buildMetalIntroPractice(chords: string[]): SheetSection {
       "Em                 G         Em",
       ...renderTabBlock(cols, { barEvery: 8 }),
       "",
-      "Fretfind original practice figure — not a note-for-note transcription.",
+      "FretFind original practice figure — not a note-for-note transcription.",
     ],
   };
 }
@@ -276,7 +276,7 @@ export function buildPracticeSections(
       `Key chords: ${focus.join(" · ")}`,
       "",
       "One combined solo guitar part — chord shapes plus strum/riff exercises.",
-      "Authored by Fretfind from public song metadata and open chord fingerings —",
+      "Authored by FretFind from public song metadata and open chord fingerings —",
       "not scraped from Ultimate Guitar or Songsterr notation, and not a multi-track lead split.",
     ].filter(Boolean),
   };

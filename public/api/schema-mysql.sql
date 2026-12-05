@@ -1,4 +1,4 @@
--- Fretfind MySQL / MariaDB schema (InfinityFree compatible)
+-- FretFind MySQL / MariaDB schema (InfinityFree compatible)
 -- Import via phpMyAdmin or: mysql -u USER -p DBNAME < migrations/schema-mysql.sql
 
 SET NAMES utf8mb4;

@@ -1,4 +1,4 @@
-/** Fretfind scopes to guitar only. */
+/** FretFind scopes to guitar only. */
 
 export type FretInstrument = "guitar";
 
