@@ -1,5 +1,5 @@
 /* Fretfind offline cache — demos + shell assets */
-const CACHE = "fretfind-v2-ff";
+const CACHE = "fretfind-v3-icons-v2";
 const PRECACHE = [
   "/",
   "/search/",
@@ -7,13 +7,20 @@ const PRECACHE = [
   "/saved/",
   "/tools/",
   "/editor/",
-  "/manifest.webmanifest",
   "/health.txt",
-  "/brand/fretfind-ff.svg",
-  "/icons/icon-ff-192.png",
-  "/icons/icon-ff-512.png",
-  "/icons/apple-touch-icon-ff.png",
 ];
+
+function isIconOrManifest(pathname) {
+  return (
+    pathname === "/manifest.webmanifest" ||
+    pathname === "/favicon.ico" ||
+    pathname === "/favicon.png" ||
+    pathname === "/apple-touch-icon.png" ||
+    pathname.startsWith("/icons/") ||
+    pathname.startsWith("/brand/fretfind-ff") ||
+    pathname.startsWith("/brand/fretfind-icon")
+  );
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -36,8 +43,21 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // Never cache auth/API mutating surfaces beyond GET songsterr/demo
-  if (url.pathname.startsWith("/api/auth") || url.pathname.startsWith("/api/saved") || url.pathname.startsWith("/api/practice")) {
+  if (
+    url.pathname.startsWith("/api/auth") ||
+    url.pathname.startsWith("/api/saved") ||
+    url.pathname.startsWith("/api/practice")
+  ) {
+    return;
+  }
+
+  // Icons + manifest: always network-first, never keep stale home-screen assets in SW cache
+  if (isIconOrManifest(url.pathname)) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => res)
+        .catch(() => caches.match(req)),
+    );
     return;
   }
 
