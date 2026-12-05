@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { deleteSave, listSaves, type SavedTab } from "@/lib/saves";
+import { SetlistPanel } from "@/components/practice/SetlistPanel";
 import {
   clearRecentSearches,
   listRecentSearches,
 } from "@/lib/recent-searches";
+import { pullPracticeCloud } from "@/lib/practice-store";
 
 export default function SavedPage() {
   const { ready: authReady, user } = useAuth();
@@ -21,6 +23,7 @@ export default function SavedPage() {
     if (!authReady) return;
     let cancelled = false;
     async function load() {
+      if (loggedIn) await pullPracticeCloud(true);
       const result = await listSaves(loggedIn);
       if (cancelled) return;
       setRows(result.rows);
@@ -87,6 +90,8 @@ export default function SavedPage() {
               </div>
             </section>
           )}
+
+          <SetlistPanel songIds={rows.map((r) => r.songId)} />
 
           <section className="mt-10">
             <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold">

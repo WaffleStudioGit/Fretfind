@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Syne } from "next/font/google";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Providers } from "@/components/Providers";
+import { PwaRegister } from "@/components/PwaRegister";
 import { SiteNav } from "@/components/SiteNav";
 import { ThemeScript } from "@/components/ThemeScript";
 import "./globals.css";
@@ -67,12 +68,13 @@ export default function RootLayout({
             <p className="shell-prose">
               Fretfind — solo guitar practice. Songsterr metadata via PHP proxy;
               tabs authored from open chord fingerings. Optional account sync
-              when MySQL is configured. Tools: transpose, capo, metronome,
-              tuning tones, auto-scroll, print. Press <kbd>?</kbd> for
-              shortcuts.
+              when MySQL is configured. Practice pack: tuner, follow-playhead,
+              speed trainer, setlists, share URLs, stage mode, lefty diagrams,
+              notes, PWA. Press <kbd>?</kbd> for shortcuts.
             </p>
           </footer>
           <MobileBottomNav />
+          <PwaRegister />
         </Providers>
       </body>
     </html>

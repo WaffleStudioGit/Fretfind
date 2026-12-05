@@ -1,14 +1,23 @@
 "use client";
 
 import type { ChordPosition } from "@/lib/types";
+import { playChordSymbol } from "@/lib/audio/tones";
 
 type Props = {
   symbol: string;
   position: ChordPosition;
   compact?: boolean;
+  lefty?: boolean;
+  playOnTap?: boolean;
 };
 
-export function ChordDiagram({ symbol, position, compact = false }: Props) {
+export function ChordDiagram({
+  symbol,
+  position,
+  compact = false,
+  lefty = false,
+  playOnTap = true,
+}: Props) {
   const strings = 6;
   const fretsOnChord = 4;
   const width = compact ? 76 : 104;
@@ -20,13 +29,21 @@ export function ChordDiagram({ symbol, position, compact = false }: Props) {
   const stringGap = gridW / (strings - 1);
   const fretGap = gridH / fretsOnChord;
 
-  const frets = position.frets;
-  const fingers = position.fingers;
+  const frets = lefty ? [...position.frets].reverse() : position.frets;
+  const fingers = lefty ? [...position.fingers].reverse() : position.fingers;
   const base = position.baseFret || 1;
   const barres = position.barres || [];
 
   return (
-    <div className="chord-card inline-flex flex-col items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-2.5 py-2 shadow-[var(--shadow-soft)]">
+    <button
+      type="button"
+      className="chord-card inline-flex flex-col items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-2.5 py-2 shadow-[var(--shadow-soft)] transition hover:border-[var(--accent)]"
+      onClick={() => {
+        if (playOnTap) playChordSymbol(symbol);
+      }}
+      title={playOnTap ? `Play ${symbol}` : symbol}
+      aria-label={`${symbol} chord diagram${playOnTap ? ", tap to hear" : ""}`}
+    >
       <div className="font-[family-name:var(--font-display)] text-sm font-bold tracking-wide text-[var(--fg)]">
         {symbol}
       </div>
@@ -35,8 +52,8 @@ export function ChordDiagram({ symbol, position, compact = false }: Props) {
         height={height}
         viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label={`${symbol} chord diagram`}
-        className="text-[var(--fg)]"
+        aria-hidden
+        className="pointer-events-none text-[var(--fg)]"
       >
         {base > 1 && (
           <text
@@ -156,6 +173,6 @@ export function ChordDiagram({ symbol, position, compact = false }: Props) {
           );
         })}
       </svg>
-    </div>
+    </button>
   );
 }

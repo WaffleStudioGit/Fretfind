@@ -17,6 +17,7 @@ import {
   type AuthUser,
 } from "@/lib/auth-api";
 import { migrateLocalSavesToCloud } from "@/lib/saves";
+import { pullPracticeCloud, syncPracticeCloud } from "@/lib/practice-store";
 
 type AuthContextValue = {
   ready: boolean;
@@ -58,6 +59,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(res.user);
     setDbAvailable(true);
     await migrateLocalSavesToCloud();
+    await pullPracticeCloud(true);
+    await syncPracticeCloud(true);
     return { ok: true };
   }, []);
 
@@ -70,6 +73,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(res.user);
       setDbAvailable(true);
       await migrateLocalSavesToCloud();
+      await pullPracticeCloud(true);
+      await syncPracticeCloud(true);
       return { ok: true };
     },
     [],

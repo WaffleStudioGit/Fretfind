@@ -8,7 +8,9 @@ const ROWS: { keys: string; action: string }[] = [
   { keys: "M", action: "Start/stop metronome" },
   { keys: "A", action: "Toggle auto-scroll" },
   { keys: "C", action: "Copy chord progression" },
-  { keys: "P", action: "Print view" },
+  { keys: "S", action: "Toggle stage / darkroom" },
+  { keys: "L", action: "Toggle lefty diagrams" },
+  { keys: "P", action: "Print / PDF view" },
   { keys: "?", action: "Toggle this help" },
 ];
 
