@@ -145,6 +145,12 @@ a {
   background: transparent;
   box-shadow: none;
   line-height: 0;
+  opacity: 1;
+  filter: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transform: none;
+  text-shadow: none;
 }
 
 .brand-home img {
@@ -152,9 +158,51 @@ a {
   border-radius: 0;
 }
 
+/* Crisp header wordmark: Syne text + orange swoosh (no PNG soft-downscale). */
+.brand-wordmark-text {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  line-height: 1;
+  filter: none !important;
+  opacity: 1 !important;
+  transform: none;
+  text-shadow: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.brand-wordmark-text-label {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-display), "Syne", sans-serif;
+  font-weight: 800;
+  font-size: 1.125rem; /* 18px — integer, sharp */
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  line-height: 1;
+}
+
+.brand-wordmark-accent {
+  position: relative;
+  display: inline-block;
+}
+
+.brand-wordmark-swoosh {
+  position: absolute;
+  left: -0.55em;
+  bottom: -0.22em;
+  width: 1.55em;
+  height: 0.45em;
+  color: var(--accent);
+  pointer-events: none;
+  overflow: visible;
+}
+
 /* Top chrome: FIXED (not sticky). Sticky + padding-top still rubber-bands under the
    Dynamic Island on iOS standalone — padding moves with the sticky box during overscroll.
-   Fixed anchors to the visual viewport; opaque pad paints the unsafe top inset. */
+   Fixed anchors to the visual viewport; opaque pad paints the unsafe top inset.
+   Extra 0.5rem below safe-area so controls clear the status bar / Dynamic Island. */
 .site-header {
   position: fixed;
   top: 0;
@@ -162,8 +210,11 @@ a {
   right: 0;
   /* Solid undercoat so status-bar region never shows page content during bounce */
   background-color: var(--bg);
-  padding-top: constant(safe-area-inset-top);
-  padding-top: env(safe-area-inset-top, 0px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  filter: none;
+  padding-top: calc(constant(safe-area-inset-top) + 0.5rem);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
   padding-right: constant(safe-area-inset-right);
   padding-right: env(safe-area-inset-right, 0px);
   padding-left: constant(safe-area-inset-left);
@@ -172,33 +223,36 @@ a {
 
 .site-header-inner {
   background-color: var(--bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  filter: none;
 }
 
-/* Flow spacer matching fixed header height (inner row + safe-area pad) */
+/* Flow spacer matching fixed header height (inner row + safe-area + extra pad) */
 .site-header-offset {
   flex-shrink: 0;
-  height: calc(2.75rem + constant(safe-area-inset-top));
-  height: calc(2.75rem + env(safe-area-inset-top, 0px));
+  height: calc(2.75rem + 0.5rem + constant(safe-area-inset-top));
+  height: calc(2.75rem + 0.5rem + env(safe-area-inset-top, 0px));
   pointer-events: none;
 }
 
 @media (min-width: 640px) {
   .site-header-offset {
-    height: calc(3rem + constant(safe-area-inset-top));
-    height: calc(3rem + env(safe-area-inset-top, 0px));
+    height: calc(3rem + 0.5rem + constant(safe-area-inset-top));
+    height: calc(3rem + 0.5rem + env(safe-area-inset-top, 0px));
   }
 }
 
 .chord-strip {
-  /* Sit just under fixed site-header (h-11 / sm:h-12) + safe-area */
-  top: calc(2.75rem + constant(safe-area-inset-top));
-  top: calc(2.75rem + env(safe-area-inset-top, 0px));
+  /* Sit just under fixed site-header (h-11 / sm:h-12) + safe-area + extra pad */
+  top: calc(2.75rem + 0.5rem + constant(safe-area-inset-top));
+  top: calc(2.75rem + 0.5rem + env(safe-area-inset-top, 0px));
 }
 
 @media (min-width: 640px) {
   .chord-strip {
-    top: calc(3rem + constant(safe-area-inset-top));
-    top: calc(3rem + env(safe-area-inset-top, 0px));
+    top: calc(3rem + 0.5rem + constant(safe-area-inset-top));
+    top: calc(3rem + 0.5rem + env(safe-area-inset-top, 0px));
   }
 }
 
@@ -372,8 +426,13 @@ a {
   outline: none;
 }
 
+/* Theme remaps for PNG marks (hero); header uses crisp CSS text (no filter). */
 [data-brand-slot="logo"] img {
   filter: var(--brand-filter, none);
+}
+
+[data-brand-slot="logo"] .brand-wordmark-text {
+  filter: none !important;
 }
 
 .sr-only {

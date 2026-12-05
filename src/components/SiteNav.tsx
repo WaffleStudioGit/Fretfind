@@ -21,7 +21,7 @@ export function SiteNav({ viewerName }: Props) {
         <div className="site-header-inner shell flex h-11 w-full min-w-0 items-center gap-2 sm:h-12 sm:gap-3">
           <Link
             href="/"
-            className="brand-home shrink-0 leading-none transition opacity-95 hover:opacity-100 md:order-last"
+            className="brand-home shrink-0 leading-none md:order-last"
             aria-label="FretFind home"
           >
             <BrandMark size="sm" withWordmark showMark={false} />
