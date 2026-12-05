@@ -30,7 +30,7 @@ export function BrandMark({ size = "sm", className = "", withWordmark }: Props) 
       data-brand-slot="logo"
     >
       <Image
-        src="/brand/fretfind-ff-mark.png"
+        src={size === "sm" ? "/brand/fretfind-ff-bare.png" : "/brand/fretfind-ff-mark.png"}
         alt={showWord ? "" : "Fretfind"}
         width={mark.px}
         height={mark.px}

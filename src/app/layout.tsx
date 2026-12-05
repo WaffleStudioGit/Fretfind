@@ -74,9 +74,9 @@ export default function RootLayout({
             <p className="shell-prose">
               Fretfind — solo guitar practice. Songsterr metadata via PHP proxy;
               tabs authored from open chord fingerings. Optional account sync
-              when MySQL is configured. Practice pack: tuner, follow-playhead,
-              speed trainer, setlists, share URLs, stage mode, lefty diagrams,
-              notes, PWA. Press <kbd>?</kbd> for shortcuts.
+              available. Practice pack: tuner, follow-playhead, speed trainer,
+              setlists, share URLs, stage mode, lefty diagrams, notes, PWA.
+              Press <kbd>?</kbd> for shortcuts.
             </p>
           </footer>
           <MobileBottomNav />
