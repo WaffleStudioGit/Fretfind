@@ -49,8 +49,8 @@ export default function SavedPage() {
       </h1>
       <p className="mt-1 text-sm text-[var(--fg-dim)]">
         {mode === "cloud"
-          ? "Favorites sync to your account (MySQL). A local cache stays in this browser too."
-          : "Saved tabs and recent searches stay in this browser (localStorage). Sign in after MySQL is configured to sync across devices."}{" "}
+          ? "Favorites sync to your account. A local cache stays in this browser too."
+          : "Saved tabs and recent searches stay in this browser. Sign in to sync across devices."}{" "}
         <Link href="/account/" className="text-[var(--accent)] hover:underline">
           Account
         </Link>
