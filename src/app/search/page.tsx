@@ -39,7 +39,7 @@ function SearchInner() {
   }, [q, instrument]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="shell py-8">
       <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold">
@@ -70,7 +70,7 @@ export default function SearchPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl px-4 py-8 text-[var(--fg-dim)]">
+        <div className="shell py-8 text-[var(--fg-dim)]">
           Loading search…
         </div>
       }

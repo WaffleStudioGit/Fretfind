@@ -204,7 +204,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         }`;
 
   return (
-    <article className="tab-viewer mx-auto w-full min-w-0 max-w-6xl px-3 py-5 sm:px-4 md:py-8">
+    <article className="tab-viewer shell w-full min-w-0 py-5 md:py-8">
       <header className="tab-hero flex min-w-0 flex-col gap-3 border-b border-[var(--border)] pb-5">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent)] sm:text-xs">
@@ -288,7 +288,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         </section>
       )}
 
-      <div className="mt-6 grid w-full min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_210px] lg:gap-7">
+      <div className="mt-6 grid w-full min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_240px] xl:gap-8">
         <div className="min-w-0 space-y-7">
           {sections.map((section) => (
             <SectionBlock key={section.name} section={section} fontSize={fontSize} />
@@ -298,7 +298,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
           )}
         </div>
 
-        <aside className="tab-aside hidden h-fit min-w-0 rounded-lg border border-[var(--border)] bg-[var(--bg-soft)] p-4 lg:block print:hidden">
+        <aside className="tab-aside hidden h-fit min-w-0 rounded-lg border border-[var(--border)] bg-[var(--bg-soft)] p-4 xl:block print:hidden">
           <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--fg-muted)]">
             Solo guitar
           </h3>

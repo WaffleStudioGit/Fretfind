@@ -44,7 +44,7 @@ function TabInner() {
 
   if (status === "loading") {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-16 text-center text-[var(--fg-dim)]">
+      <div className="shell py-16 text-center text-[var(--fg-dim)]">
         Loading tab…
       </div>
     );
@@ -52,7 +52,7 @@ function TabInner() {
 
   if (status === "missing" || !tab) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
+      <div className="shell py-16 text-center">
         <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold">
           Tab not found
         </h1>
@@ -68,7 +68,7 @@ function TabInner() {
 
   return (
     <div>
-      <div className="mx-auto max-w-6xl px-3 pt-3 sm:px-4 sm:pt-4">
+      <div className="shell pt-3 sm:pt-4">
         <Link href="/search/" className="text-sm text-[var(--fg-muted)] hover:text-[var(--aqua)]">
           ← Back to search
         </Link>
@@ -82,7 +82,7 @@ export default function TabPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl px-4 py-16 text-center text-[var(--fg-dim)]">
+        <div className="shell py-16 text-center text-[var(--fg-dim)]">
           Loading tab…
         </div>
       }

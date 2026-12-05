@@ -40,7 +40,7 @@ export default function SavedPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="shell py-8">
       <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold">
         My tabs
       </h1>

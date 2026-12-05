@@ -63,8 +63,8 @@ export default function RootLayout({
         <Providers>
           <SiteNav />
           <main className="app-main">{children}</main>
-          <footer className="app-footer mx-auto mt-16 max-w-6xl border-t border-[var(--border)] px-4 py-8 text-xs text-[var(--fg-dim)] print:hidden">
-            <p>
+          <footer className="app-footer shell mt-16 border-t border-[var(--border)] py-8 text-xs text-[var(--fg-dim)] print:hidden">
+            <p className="shell-prose">
               Fretfind — solo guitar practice. Songsterr metadata via PHP proxy;
               tabs authored from open chord fingerings. Optional account sync
               when MySQL is configured. Tools: transpose, capo, metronome,
