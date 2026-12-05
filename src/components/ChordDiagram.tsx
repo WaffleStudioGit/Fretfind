@@ -37,7 +37,7 @@ export function ChordDiagram({
   return (
     <button
       type="button"
-      className="chord-card inline-flex flex-col items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-2.5 py-2 shadow-[var(--shadow-soft)] transition hover:border-[var(--accent)]"
+      className="chord-card inline-flex flex-col items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-2.5 py-2 transition hover:border-[var(--accent)]"
       onClick={() => {
         if (playOnTap) playChordSymbol(symbol);
       }}

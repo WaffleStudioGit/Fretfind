@@ -8,12 +8,11 @@ export default function HomePage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-[var(--border)]">
-        <div className="fretboard-bg" aria-hidden />
-        <div className="shell relative flex min-h-[52vh] flex-col justify-center gap-8 py-14 md:py-20">
+      <section className="border-b border-[var(--border)] bg-[var(--bg-soft)]">
+        <div className="shell flex min-h-[48vh] flex-col justify-center gap-8 py-12 md:py-16">
           <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-end">
             <div className="min-w-0">
-              <div className="hero-glow">
+              <div className="hero-brand">
                 <BrandMark size="hero" withWordmark />
               </div>
               <p className="hero-sub mt-5 max-w-2xl text-base text-[var(--fg-dim)] md:text-lg">
@@ -60,7 +59,7 @@ export default function HomePage() {
             <li key={item.id} className="min-w-0">
               <Link
                 href={`/tab/?id=${encodeURIComponent(item.id)}`}
-                className="block h-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-raised)] px-4 py-4 shadow-[var(--shadow)] transition hover:border-[var(--accent)]"
+                className="block h-full rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-4 transition hover:border-[var(--accent)]"
               >
                 <div className="font-medium text-[var(--fg)]">{item.title}</div>
                 <div className="mt-1 text-sm text-[var(--fg-dim)]">{item.artist}</div>

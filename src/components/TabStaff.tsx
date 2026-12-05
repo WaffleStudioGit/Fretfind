@@ -1,8 +1,14 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { FontSize } from "./PracticeToolbar";
-import type { SheetSection } from "@/lib/types";
+import {
+  estimateMonoColumns,
+  isStaffLine,
+  measureMonoColumns,
+  partitionStaffBlocks,
+  wrapStaffSystems,
+} from "@/lib/tab-wrap";
 
 const FONT_CLASS: Record<FontSize, string> = {
   sm: "text-[12px] md:text-[13px] leading-[1.5]",
@@ -10,16 +16,11 @@ const FONT_CLASS: Record<FontSize, string> = {
   lg: "text-[15px] md:text-[17px] leading-[1.6]",
 };
 
-function isStaffLine(line: string): boolean {
-  return /^[eBGDAE]\|/.test(line.trim());
-}
-
-function isChordCueLine(line: string): boolean {
-  const t = line.trim();
-  if (!t || isStaffLine(t)) return false;
-  // Chord names / spacing above a staff (mostly letters, spaces, ·)
-  return /^[\sA-G#bmajaugdimsussusadd0-9·.\-/]+$/i.test(t) && /[A-G]/.test(t);
-}
+const FONT_PX: Record<FontSize, number> = {
+  sm: 12.5,
+  md: 14,
+  lg: 16,
+};
 
 function renderStaffChars(line: string) {
   const parts: ReactNode[] = [];
@@ -75,75 +76,141 @@ function renderStaffChars(line: string) {
 }
 
 type Props = {
-  section: SheetSection;
+  /** Flat continuous line list (may contain many staff systems + markers). */
+  lines: string[];
   fontSize: FontSize;
 };
 
-export function TabStaff({ section, fontSize }: Props) {
-  const preamble: string[] = [];
-  const staff: string[] = [];
-  const postamble: string[] = [];
-  let seenStaff = false;
-
-  for (const line of section.lines) {
-    const trimmed = line.trim();
-    if (isStaffLine(trimmed)) {
-      seenStaff = true;
-      staff.push(line);
-      continue;
-    }
-    if (!seenStaff) {
-      if (trimmed) preamble.push(line);
-      continue;
-    }
-    if (trimmed) postamble.push(line);
-  }
-
-  if (staff.filter((l) => isStaffLine(l.trim())).length < 4) {
+export function TabStaff({ lines, fontSize }: Props) {
+  const staffCount = lines.filter((l) => isStaffLine(l.trim())).length;
+  if (staffCount < 4) {
     return (
       <pre className={`tab-pre tab-pre-plain p-4 ${FONT_CLASS[fontSize]}`}>
-        {section.lines.join("\n")}
+        {lines.join("\n")}
       </pre>
     );
   }
 
-  const cueLines = preamble.filter(isChordCueLine);
-  const noteLines = preamble.filter((l) => !isChordCueLine(l));
+  return <VerticalStaff lines={lines} fontSize={fontSize} />;
+}
+
+function VerticalStaff({
+  lines,
+  fontSize,
+}: {
+  lines: string[];
+  fontSize: FontSize;
+}) {
+  const measureRef = useRef<HTMLDivElement>(null);
+  const [cols, setCols] = useState(() =>
+    estimateMonoColumns(320, FONT_PX[fontSize], 0.04),
+  );
+
+  useEffect(() => {
+    const el = measureRef.current;
+    if (!el) return;
+
+    const update = () => {
+      setCols(measureMonoColumns(el, FONT_PX[fontSize]));
+    };
+    update();
+
+    const ro = new ResizeObserver(() => update());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [fontSize]);
+
+  const blocks = partitionStaffBlocks(lines);
 
   return (
-    <div className="tab-sheet">
-      {noteLines.length > 0 && (
-        <div className="tab-notes border-b border-[var(--border)] px-3 py-2 text-xs text-[var(--fg-muted)] sm:px-4">
-          {noteLines.map((l) => (
-            <p key={l} className="leading-relaxed">
-              {l}
-            </p>
-          ))}
-        </div>
-      )}
-      {cueLines.length > 0 && (
-        <div className="tab-cues border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--accent)_7%,transparent)] px-3 py-2 font-[family-name:var(--font-mono)] text-xs font-semibold tracking-wide text-[var(--yellow)] sm:px-4 md:text-sm">
-          {cueLines.map((l) => (
-            <div key={l} className="tab-cue-line whitespace-pre">
-              {l}
-            </div>
-          ))}
-        </div>
-      )}
-      <div className={`tab-staff-body px-2 py-3 sm:px-3 ${FONT_CLASS[fontSize]}`}>
-        <pre className="tab-pre tab-pre-staff m-0 font-[family-name:var(--font-mono)] tracking-[0.04em] text-[var(--fg)]">
-          {staff.map((line, idx) => (
-            <div key={`${idx}-${line.slice(0, 8)}`} className="tab-staff-line whitespace-pre">
-              {renderStaffChars(line)}
-            </div>
-          ))}
-        </pre>
-      </div>
-      {postamble.length > 0 && (
-        <p className="border-t border-[var(--border)] px-3 py-2 text-xs leading-relaxed text-[var(--fg-muted)] sm:px-4">
-          {postamble.join(" ")}
-        </p>
-      )}
+    <div
+      ref={measureRef}
+      className={`tab-staff-body tab-staff-vertical px-2 py-3 sm:px-3 ${FONT_CLASS[fontSize]}`}
+    >
+      {blocks.map((block, blockIdx) => {
+        const systems =
+          block.staff.length >= 4
+            ? wrapStaffSystems(block.staff, block.cues, cols)
+            : block.staff.length > 0
+              ? [{ cues: block.cues, staff: block.staff }]
+              : [];
+
+        return (
+          <div key={`block-${blockIdx}`} className="tab-block">
+            {block.lead.length > 0 && (
+              <div className="tab-lead">
+                {block.lead.map((l, i) => (
+                  <p
+                    key={`lead-${blockIdx}-${i}`}
+                    className={
+                      /^— .+ —$/.test(l.trim())
+                        ? "tab-inline-marker"
+                        : "tab-lead-line"
+                    }
+                  >
+                    {l}
+                  </p>
+                ))}
+              </div>
+            )}
+
+            {systems.map((system, sysIdx) => (
+              <div key={`sys-${blockIdx}-${sysIdx}`} className="tab-system">
+                {system.cues.length > 0 && (
+                  <div className="tab-cues tab-cues-inline font-[family-name:var(--font-mono)] text-xs font-semibold tracking-wide text-[var(--yellow)] md:text-sm">
+                    {system.cues.map((l, i) => (
+                      <div
+                        key={`${blockIdx}-${sysIdx}-cue-${i}`}
+                        className="tab-cue-line"
+                      >
+                        {l}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <pre className="tab-pre tab-pre-staff m-0 font-[family-name:var(--font-mono)] tracking-[0.04em] text-[var(--fg)]">
+                  {system.staff.map((line, idx) => (
+                    <div
+                      key={`${blockIdx}-${sysIdx}-${idx}-${line.slice(0, 8)}`}
+                      className="tab-staff-line"
+                    >
+                      {renderStaffChars(line)}
+                    </div>
+                  ))}
+                </pre>
+              </div>
+            ))}
+
+            {/* Cues with no staff (shouldn't happen) */}
+            {systems.length === 0 && block.cues.length > 0 && (
+              <div className="tab-cues tab-cues-inline font-[family-name:var(--font-mono)] text-xs text-[var(--yellow)]">
+                {block.cues.map((l, i) => (
+                  <div key={`orphan-cue-${i}`} className="tab-cue-line">
+                    {l}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {block.trail.length > 0 && (
+              <div className="tab-trail">
+                {block.trail.map((l, i) => (
+                  <p
+                    key={`trail-${blockIdx}-${i}`}
+                    className={
+                      /^— .+ —$/.test(l.trim())
+                        ? "tab-inline-marker"
+                        : "tab-trail-line"
+                    }
+                  >
+                    {l}
+                  </p>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

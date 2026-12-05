@@ -13,24 +13,15 @@ import { TabStaff } from "./TabStaff";
 import { getChords } from "@/lib/chords";
 import { buildShareUrl, readPracticeParams } from "@/lib/share-url";
 import { formatTuning } from "@/lib/songsterr";
+import { mergeSectionsToPlayLines } from "@/lib/tab-wrap";
 import { transposeSectionLine, transposeSymbols } from "@/lib/transpose";
-import type { ChordVoicing, SheetSection, TabDetail } from "@/lib/types";
+import type { ChordVoicing, TabDetail } from "@/lib/types";
 
 type Props = {
   tab: TabDetail;
   voicings: ChordVoicing[];
   saved?: boolean;
 };
-
-const FONT_CLASS: Record<FontSize, string> = {
-  sm: "text-[12px] md:text-[13px] leading-[1.5]",
-  md: "text-[13px] md:text-[15px] leading-[1.55]",
-  lg: "text-[15px] md:text-[17px] leading-[1.6]",
-};
-
-function isTabStaff(lines: string[]): boolean {
-  return lines.filter((l) => /^[eBGDAE]\|/.test(l.trim())).length >= 4;
-}
 
 function sectionMatchesView(name: string, mode: ViewMode): boolean {
   if (mode === "all") return true;
@@ -45,73 +36,6 @@ function sectionMatchesView(name: string, mode: ViewMode): boolean {
 
 function isLikelyFingerName(n: string) {
   return n.includes("tab") || n.includes("pattern");
-}
-
-function SectionBlock({
-  section,
-  fontSize,
-}: {
-  section: SheetSection;
-  fontSize: FontSize;
-}) {
-  const tabby = isTabStaff(section.lines);
-  const isOverview = section.name.toLowerCase() === "overview";
-
-  return (
-    <section
-      className={`tab-section ${isOverview ? "tab-section-overview" : ""}`}
-      id={`sec-${section.name.replace(/\W+/g, "-").toLowerCase()}`}
-    >
-      <div className="mb-2.5 flex min-w-0 items-baseline gap-3">
-        <h2
-          className={`shrink-0 font-[family-name:var(--font-display)] font-semibold md:text-xl ${
-            isOverview
-              ? "text-base uppercase tracking-[0.12em] text-[var(--fg-muted)]"
-              : "text-lg text-[var(--accent)]"
-          }`}
-        >
-          {section.name}
-        </h2>
-        <div className="h-px min-w-0 flex-1 bg-[var(--border)]" aria-hidden />
-      </div>
-      {tabby ? (
-        <div className="tab-sheet-frame min-w-0 overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[var(--bg-deep)] shadow-[inset_0_1px_0_color-mix(in_srgb,var(--fg)_7%,transparent)]">
-          <TabStaff section={section} fontSize={fontSize} />
-        </div>
-      ) : (
-        <div
-          className={`min-w-0 rounded-lg border px-3.5 py-3.5 sm:px-4 ${
-            isOverview
-              ? "border-[var(--border-strong)] bg-[color-mix(in_srgb,var(--bg-raised)_88%,var(--accent))] shadow-[var(--shadow-soft)]"
-              : "border-[var(--border)] bg-[var(--bg-raised)]"
-          }`}
-        >
-          <div
-            className={`space-y-1.5 break-words font-[family-name:var(--font-mono)] text-[var(--fg)] ${FONT_CLASS[fontSize]}`}
-          >
-            {section.lines.map((line, i) => {
-              const empty = !line.trim();
-              const isLabel = /^(Solo guitar|Tuning|Difficulty|Key chords)/i.test(line);
-              return (
-                <p
-                  key={`${section.name}-${i}`}
-                  className={
-                    empty
-                      ? "h-2"
-                      : isLabel
-                        ? "font-semibold text-[var(--fg)]"
-                        : "whitespace-pre-wrap break-words text-[var(--fg-muted)]"
-                  }
-                >
-                  {line}
-                </p>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </section>
-  );
 }
 
 export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Props) {
@@ -175,6 +99,17 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
     }
     return next.filter((s) => sectionMatchesView(s.name, viewMode));
   }, [offset, tab.sections, viewMode, loopSection]);
+
+  const overview = useMemo(
+    () => sections.find((s) => s.name.toLowerCase() === "overview") ?? null,
+    [sections],
+  );
+
+  /** One continuous vertical play sheet — no Verse/Chorus card splits. */
+  const playLines = useMemo(
+    () => mergeSectionsToPlayLines(sections, { includeOverview: false }),
+    [sections],
+  );
 
   const bumpFont = useCallback((dir: 1 | -1) => {
     setFontSize((cur) => {
@@ -366,7 +301,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         onExportPdf={exportPdf}
       />
 
-      <aside className="tab-aside mt-4 grid gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg-soft)] p-4 sm:grid-cols-2 lg:grid-cols-4 print:hidden stage-hide">
+      <aside className="tab-aside mt-4 grid gap-3 rounded-md border border-[var(--border)] bg-[var(--bg-soft)] p-4 sm:grid-cols-2 lg:grid-cols-4 print:hidden stage-hide">
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--fg-muted)]">
             Solo guitar
@@ -397,7 +332,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
       </aside>
 
       {voicings.length > 0 && (
-        <section className="chord-strip sticky z-30 mt-4 rounded-lg border border-[var(--border)] bg-[var(--bg)]/96 px-2.5 py-3 backdrop-blur sm:px-3">
+        <section className="chord-strip sticky z-30 mt-4 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-3 sm:px-3">
           <div className="mb-2 flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--fg-muted)] sm:text-xs">
             <span>
               Chord diagrams
@@ -405,7 +340,6 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
               {lefty ? " · lefty" : ""}
               {" · tap to hear"}
             </span>
-            <span className="normal-case tracking-normal font-normal md:hidden">swipe →</span>
           </div>
           <div className="chord-strip-inner md:w-full md:max-w-none md:flex-wrap">
             {voicings.map((chord) => (
@@ -430,10 +364,43 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         <PracticeNotes songId={tab.id} />
       </div>
 
-      <div className="mt-6 w-full min-w-0 space-y-7">
-        {sections.map((section) => (
-          <SectionBlock key={section.name} section={section} fontSize={fontSize} />
-        ))}
+      <div className="mt-6 w-full min-w-0 space-y-4">
+        {overview && (
+          <div className="tab-overview min-w-0 rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-3.5 py-3.5 sm:px-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--fg-muted)]">
+              Overview
+            </p>
+            <div className="mt-2 space-y-1 break-words font-[family-name:var(--font-mono)] text-sm text-[var(--fg-muted)]">
+              {overview.lines.map((line, i) => {
+                const empty = !line.trim();
+                const isLabel = /^(Solo guitar|Tuning|Difficulty|Key chords)/i.test(line);
+                return (
+                  <p
+                    key={`overview-${i}`}
+                    className={
+                      empty
+                        ? "h-2"
+                        : isLabel
+                          ? "font-semibold text-[var(--fg)]"
+                          : "whitespace-pre-wrap break-words"
+                    }
+                  >
+                    {line}
+                  </p>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {playLines.length > 0 && (
+          <section className="tab-section tab-section-play min-w-0" aria-label="Tab">
+            <div className="tab-sheet-frame min-w-0 overflow-x-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-deep)]">
+              <TabStaff lines={playLines} fontSize={fontSize} />
+            </div>
+          </section>
+        )}
+
         {tab.attribution && (
           <p className="text-xs leading-relaxed text-[var(--fg-muted)]">{tab.attribution}</p>
         )}

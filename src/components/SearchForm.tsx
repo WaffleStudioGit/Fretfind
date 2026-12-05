@@ -61,7 +61,6 @@ export function SearchForm({
         </label>
         <div
           className="flex overflow-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-raised)]"
-          style={{ boxShadow: "var(--shadow)" }}
         >
           <input
             id="fretfind-search"
