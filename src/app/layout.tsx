@@ -40,12 +40,13 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
-      { url: "/icons/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/icons/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/favicon-ff-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/icons/favicon-ff-32.png", sizes: "32x32", type: "image/png" },
       { url: "/brand/fretfind-ff.svg", type: "image/svg+xml" },
-      { url: "/icons/icon-transparent-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/icons/icon-ff-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-ff-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon-ff.png", sizes: "180x180", type: "image/png" }],
   },
   appleWebApp: {
     capable: true,
