@@ -1,5 +1,6 @@
 import type { SearchResult, SongTrack, TabDetail } from "./types";
 import { getDemoTab, listDemoResults } from "./demo-tabs";
+import { inferCapoUsage } from "./filters";
 import {
   isGuitarTrack,
   parseInstrumentFilter,
@@ -217,6 +218,8 @@ export async function searchTabs(
         tabTypes: inferTabTypes(song),
         source: "songsterr" as const,
         difficulty: gt.find((t) => t.difficulty != null)?.difficulty ?? null,
+        // FretFind practice sheets use open shapes; title/artist may still hint capo.
+        capoUsage: inferCapoUsage(song.title, song.artist),
         sample: false,
       };
     });
@@ -256,6 +259,7 @@ export async function getTab(id: string): Promise<TabDetail | null> {
   const tuning = formatTuning(solo.tuning);
   const slugArtist = song.artist.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const slugTitle = song.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const capoUsage = inferCapoUsage(song.title, song.artist);
 
   return {
     id: String(song.songId),
@@ -267,6 +271,7 @@ export async function getTab(id: string): Promise<TabDetail | null> {
     tabTypes: inferTabTypes(song),
     tracks: [solo],
     chords,
+    capoUsage,
     sections: buildPracticeSections(
       song.title,
       song.artist,

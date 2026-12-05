@@ -10,6 +10,7 @@ const DEMO: TabDetail[] = [
     hasChords: true,
     hasPlayer: false,
     tabTypes: ["guitar", "chords"],
+    capoUsage: "none",
     tracks: [
       {
         name: "Acoustic Guitar",
@@ -68,6 +69,7 @@ const DEMO: TabDetail[] = [
     hasChords: true,
     hasPlayer: false,
     tabTypes: ["guitar", "chords"],
+    capoUsage: "none",
     tracks: [
       {
         name: "Fingerstyle Guitar",
@@ -115,6 +117,7 @@ const DEMO: TabDetail[] = [
     hasChords: true,
     hasPlayer: false,
     tabTypes: ["guitar", "chords"],
+    capoUsage: "none",
     tracks: [
       {
         name: "Electric Guitar",
@@ -167,6 +170,8 @@ const DEMO: TabDetail[] = [
     hasChords: true,
     hasPlayer: false,
     tabTypes: ["guitar", "chords"],
+    capoUsage: "optional",
+    suggestedCapo: 2,
     tracks: [
       {
         name: "Acoustic Guitar",
@@ -210,6 +215,7 @@ const DEMO: TabDetail[] = [
     hasChords: true,
     hasPlayer: false,
     tabTypes: ["guitar", "chords"],
+    capoUsage: "none",
     tracks: [
       {
         name: "Melody Guitar",
@@ -256,6 +262,7 @@ const DEMO: TabDetail[] = [
     hasChords: true,
     hasPlayer: false,
     tabTypes: ["guitar", "chords"],
+    capoUsage: "none",
     tracks: [
       {
         name: "Rhythm Guitar",
@@ -301,6 +308,7 @@ const DEMO: TabDetail[] = [
     hasChords: true,
     hasPlayer: false,
     tabTypes: ["guitar", "chords"],
+    capoUsage: "none",
     tracks: [
       {
         name: "Acoustic Guitar",
@@ -352,6 +360,62 @@ const DEMO: TabDetail[] = [
     attribution:
       "Original FretFind long-form practice sheet — Verse/Chorus/Bridge merge into one vertical play flow.",
   },
+  {
+    id: "demo-capo2-campfire",
+    title: "Capo 2 Campfire Shapes",
+    artist: "FretFind Practice",
+    source: "demo",
+    hasChords: true,
+    hasPlayer: false,
+    tabTypes: ["guitar", "chords"],
+    capoUsage: "required",
+    suggestedCapo: 2,
+    tracks: [
+      {
+        name: "Acoustic Guitar",
+        instrument: "Acoustic Guitar",
+        tuning: [64, 59, 55, 50, 45, 40],
+        difficulty: 1,
+      },
+    ],
+    chords: ["G", "D", "Em", "C"],
+    sections: [
+      {
+        name: "Overview",
+        lines: [
+          "Capo required at fret 2 — play open G shapes for A major color.",
+          "Keep the capo on for the whole sheet so relative shapes stay easy.",
+          "",
+          "Progression (with capo 2): | G | D | Em | C |",
+          "Sounding key: A · E · F#m · D",
+        ],
+      },
+      {
+        name: "Shapes (capo 2)",
+        lines: [
+          "   G           D           Em          C",
+          "e|-3-----------2-----------0-----------0---|",
+          "B|-0-----------3-----------0-----------1---|",
+          "G|-0-----------2-----------0-----------0---|",
+          "D|-0-----------0-----------2-----------2---|",
+          "A|-2-----------x-----------2-----------3---|",
+          "E|-3-----------x-----------0-----------x---|",
+        ],
+      },
+      {
+        name: "Strum",
+        lines: [
+          "Pattern: D  D U  U D U",
+          "Count:   1  2 &  & 4 &",
+          "",
+          "Mute lightly on the & of 2 for a campfire bounce.",
+        ],
+      },
+    ],
+    sample: true,
+    attribution:
+      "Original FretFind capo-required practice sheet — open shapes with capo at fret 2.",
+  },
 ];
 
 export function listDemoResults(query = ""): SearchResult[] {
@@ -372,6 +436,7 @@ export function listDemoResults(query = ""): SearchResult[] {
     tabTypes: tab.tabTypes,
     source: "demo" as const,
     difficulty: tab.tracks[0]?.difficulty ?? null,
+    capoUsage: tab.capoUsage ?? "none",
     sample: true,
   }));
 }

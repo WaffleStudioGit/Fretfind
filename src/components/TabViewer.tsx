@@ -15,6 +15,7 @@ import { buildShareUrl, readPracticeParams } from "@/lib/share-url";
 import { formatTuning } from "@/lib/songsterr";
 import { mergeSectionsToPlayLines } from "@/lib/tab-wrap";
 import { transposeSectionLine, transposeSymbols } from "@/lib/transpose";
+import { capoLabel } from "@/lib/filters";
 import type { ChordVoicing, TabDetail } from "@/lib/types";
 
 type Props = {
@@ -42,7 +43,11 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
   const solo = tab.tracks[0];
   const tuning = solo ? formatTuning(solo.tuning) : "Standard (E A D G B E)";
   const [semitones, setSemitones] = useState(0);
-  const [capo, setCapo] = useState(0);
+  const [capo, setCapo] = useState(() =>
+    tab.capoUsage === "required" && tab.suggestedCapo
+      ? Math.min(7, Math.max(0, tab.suggestedCapo))
+      : 0,
+  );
   const [fontSize, setFontSize] = useState<FontSize>("md");
   const [helpOpen, setHelpOpen] = useState(false);
   const [autoScroll, setAutoScroll] = useState(false);
@@ -62,13 +67,18 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
     hydrated.current = true;
     const params = readPracticeParams(new URLSearchParams(window.location.search));
     if (params.capo != null) setCapo(params.capo);
+    else if (tab.capoUsage === "required" && tab.suggestedCapo) {
+      setCapo(Math.min(7, Math.max(0, tab.suggestedCapo)));
+    } else if (tab.capoUsage === "optional" && tab.suggestedCapo) {
+      // Leave off by default; optional sheets stay playable without capo.
+    }
     if (params.transpose != null) setSemitones(params.transpose);
     if (params.bpm != null) setBpm(params.bpm);
     if (params.view) setViewMode(params.view);
     if (params.lefty) setLefty(true);
     if (params.stage) setStage(true);
     if (params.loop) setLoopSection(params.loop);
-  }, []);
+  }, [tab.capoUsage, tab.suggestedCapo]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("stage-mode", stage);
@@ -230,6 +240,11 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
             Solo guitar
             {tab.tabTypes.includes("chords") ? " · chords" : ""}
             {tab.sample ? " · sample" : ""}
+            {tab.capoUsage === "none" || !tab.capoUsage
+              ? " · no capo"
+              : tab.capoUsage === "optional"
+                ? " · capo optional"
+                : " · capo required"}
             {capo > 0 ? ` · capo ${capo}` : ""}
           </p>
           <h1 className="mt-1.5 break-words font-[family-name:var(--font-display)] text-[1.85rem] font-bold leading-[1.15] text-[var(--fg)] sm:text-3xl md:text-4xl">
@@ -320,6 +335,14 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
             <p className="mt-0.5 text-sm text-[var(--fg)]">★ {solo.difficulty}</p>
           </div>
         )}
+        <div>
+          <p className="text-xs uppercase tracking-wide text-[var(--fg-muted)]">Capo</p>
+          <p className="mt-0.5 text-sm text-[var(--fg)]">
+            {capoLabel(tab.capoUsage ?? "none")}
+            {tab.suggestedCapo ? ` · try fret ${tab.suggestedCapo}` : ""}
+            {capo > 0 ? ` · now ${capo}` : ""}
+          </p>
+        </div>
         {chords.length > 0 && (
           <div className="min-w-0 sm:col-span-2 lg:col-span-1">
             <p className="text-xs uppercase tracking-wide text-[var(--fg-muted)]">Chords</p>
