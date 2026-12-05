@@ -10,16 +10,18 @@ export default function HomePage() {
     <div>
       <section className="relative overflow-hidden border-b border-[var(--border)]">
         <div className="fretboard-bg" aria-hidden />
-        <div className="shell relative grid min-h-[58vh] items-center gap-10 py-14 md:py-20 xl:min-h-[48vh] xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1.35fr)] xl:gap-16">
-          <div className="min-w-0">
-            <div className="hero-glow">
-              <BrandMark size="hero" />
+        <div className="shell relative flex min-h-[52vh] flex-col justify-center gap-8 py-14 md:py-20">
+          <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-end">
+            <div className="min-w-0">
+              <div className="hero-glow">
+                <BrandMark size="hero" />
+              </div>
+              <p className="hero-sub mt-5 max-w-2xl text-base text-[var(--fg-dim)] md:text-lg">
+                Guitar tabs &amp; chords — readable practice tabs with real fret
+                numbers, chord diagrams, and a saved list for songs you are learning.
+              </p>
             </div>
-            <p className="hero-sub mt-5 max-w-xl text-base text-[var(--fg-dim)] md:text-lg xl:max-w-none">
-              Guitar tabs &amp; chords — readable practice tabs with real fret
-              numbers, chord diagrams, and a saved list for songs you are learning.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3 text-sm text-[var(--fg-dim)]">
+            <div className="flex flex-wrap items-end gap-3 text-sm text-[var(--fg-dim)] lg:justify-end">
               <Link className="text-[var(--accent)] hover:underline" href="/search/?q=metallica">
                 Try “metallica”
               </Link>

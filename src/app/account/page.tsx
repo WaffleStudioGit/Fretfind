@@ -41,12 +41,12 @@ export default function AccountPage() {
 
   return (
     <div className="shell py-8">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,28rem)] lg:items-start xl:gap-12">
+      <div className="grid gap-8 lg:grid-cols-2 lg:items-start xl:gap-10">
         <div className="min-w-0">
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold md:text-4xl">
             Account
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[var(--fg-muted)] md:text-base">
+          <p className="mt-2 text-sm text-[var(--fg-muted)] md:text-base">
             Optional. Search, practice tabs, chords, and themes work without signing in.
             Local saves stay in this browser; with MySQL configured, login syncs favorites
             to the cloud.
@@ -99,7 +99,7 @@ export default function AccountPage() {
 
         <div className="min-w-0 lg:sticky lg:top-16">
           {!ready ? null : user ? (
-            <section className="rounded-md border border-[var(--border)] bg-[var(--bg-raised)] p-5 shadow-[var(--shadow-soft)]">
+            <section className="h-full rounded-md border border-[var(--border)] bg-[var(--bg-raised)] p-5 shadow-[var(--shadow-soft)] sm:p-6">
               <p className="text-sm text-[var(--fg-dim)]">Signed in as</p>
               <p className="mt-1 text-lg font-semibold text-[var(--fg)]">{user.username}</p>
               <p className="text-sm text-[var(--fg-muted)]">{user.email}</p>
@@ -120,7 +120,7 @@ export default function AccountPage() {
               </div>
             </section>
           ) : (
-            <section className="rounded-md border border-[var(--border)] bg-[var(--bg-raised)] p-5 shadow-[var(--shadow-soft)]">
+            <section className="h-full rounded-md border border-[var(--border)] bg-[var(--bg-raised)] p-5 shadow-[var(--shadow-soft)] sm:p-6">
               <div className="mb-4 flex gap-2">
                 <button
                   type="button"
@@ -138,7 +138,7 @@ export default function AccountPage() {
                 </button>
               </div>
 
-              <form onSubmit={onSubmit} className="space-y-3">
+              <form onSubmit={onSubmit} className="mx-auto w-full max-w-md space-y-3 lg:mx-0 lg:max-w-none">
                 {mode === "login" ? (
                   <label className="block text-sm">
                     <span className="text-[var(--fg-muted)]">Username or email</span>
