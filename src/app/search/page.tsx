@@ -5,6 +5,14 @@ import { useSearchParams } from "next/navigation";
 import { ResultsList } from "@/components/ResultsList";
 import { SearchFilters } from "@/components/SearchFilters";
 import { SearchForm } from "@/components/SearchForm";
+import {
+  matchesCapoFilter,
+  matchesDifficultyFilter,
+  parseCapoFilter,
+  parseDifficultyFilter,
+  parseSortFilter,
+  sortSearchResults,
+} from "@/lib/filters";
 import { pushRecentSearch } from "@/lib/recent-searches";
 import { searchTabs } from "@/lib/songsterr";
 import type { InstrumentFilter } from "@/lib/instruments";
@@ -14,7 +22,9 @@ function SearchInner() {
   const searchParams = useSearchParams();
   const q = searchParams.get("q") ?? "";
   const instrument = searchParams.get("instrument") ?? "all";
-  const difficulty = searchParams.get("difficulty") ?? "";
+  const difficulty = parseDifficultyFilter(searchParams.get("difficulty"));
+  const capo = parseCapoFilter(searchParams.get("capo"));
+  const sort = parseSortFilter(searchParams.get("sort"));
 
   const [results, setResults] = useState<SearchResult[]>([]);
   const [mode, setMode] = useState<"live" | "demo">("demo");
@@ -28,10 +38,12 @@ function SearchInner() {
     if (q.trim()) pushRecentSearch(q);
     searchTabs(q, instrument).then((payload) => {
       if (cancelled) return;
-      let rows = payload.results;
-      if (difficulty === "1") rows = rows.filter((r) => (r.difficulty ?? 99) <= 1);
-      else if (difficulty === "2") rows = rows.filter((r) => (r.difficulty ?? 99) === 2);
-      else if (difficulty === "3") rows = rows.filter((r) => (r.difficulty ?? 0) >= 3);
+      let rows = payload.results.filter(
+        (r) =>
+          matchesDifficultyFilter(r.difficulty, difficulty) &&
+          matchesCapoFilter(r.capoUsage ?? "none", capo),
+      );
+      rows = sortSearchResults(rows, sort);
       setResults(rows);
       setMode(payload.mode);
       setNotice(payload.notice ?? "Results");
@@ -41,7 +53,7 @@ function SearchInner() {
     return () => {
       cancelled = true;
     };
-  }, [q, instrument, difficulty]);
+  }, [q, instrument, difficulty, capo, sort]);
 
   return (
     <div className="shell py-8">
@@ -55,10 +67,25 @@ function SearchInner() {
             {!loading && (mode === "live" ? " · live API" : " · demo catalog")}
           </p>
         </div>
-        <SearchForm initialQuery={q} instrument={filter} showRecent fluid />
+        <SearchForm
+          initialQuery={q}
+          instrument={filter}
+          difficulty={difficulty}
+          capo={capo}
+          sort={sort}
+          showRecent
+          fluid
+        />
       </div>
 
-      <SearchFilters query={q} active={filter} difficulty={difficulty} />
+      <SearchFilters
+        query={q}
+        active={filter}
+        difficulty={difficulty}
+        capo={capo}
+        sort={sort}
+        resultCount={loading ? undefined : results.length}
+      />
 
       {loading ? (
         <p className="rounded-md border border-[var(--border)] bg-[var(--bg-soft)] px-4 py-8 text-center text-[var(--fg-dim)]">

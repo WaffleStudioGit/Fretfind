@@ -8,6 +8,9 @@ import { listRecentSearches, pushRecentSearch } from "@/lib/recent-searches";
 type Props = {
   initialQuery?: string;
   instrument?: string;
+  difficulty?: string;
+  capo?: string;
+  sort?: string;
   large?: boolean;
   /** Drop max-width so the field can fill its parent (ultrawide / full shell). */
   fluid?: boolean;
@@ -18,6 +21,9 @@ type Props = {
 export function SearchForm({
   initialQuery = "",
   instrument = "all",
+  difficulty = "",
+  capo = "",
+  sort = "",
   large = false,
   fluid = false,
   autoFocus = false,
@@ -35,13 +41,21 @@ export function SearchForm({
     if (showRecent) setRecent(listRecentSearches());
   }, [showRecent]);
 
-  function go(qRaw: string) {
+  function withFilters(qRaw: string) {
     const q = qRaw.trim();
-    if (q) pushRecentSearch(q);
     const params = new URLSearchParams();
     if (q) params.set("q", q);
     if (instrument && instrument !== "all") params.set("instrument", instrument);
-    const qs = params.toString();
+    if (difficulty) params.set("difficulty", difficulty);
+    if (capo) params.set("capo", capo);
+    if (sort) params.set("sort", sort);
+    return params.toString();
+  }
+
+  function go(qRaw: string) {
+    const q = qRaw.trim();
+    if (q) pushRecentSearch(q);
+    const qs = withFilters(q);
     router.push(qs ? `/search/?${qs}` : "/search/");
     if (showRecent) setRecent(listRecentSearches());
   }
@@ -86,16 +100,24 @@ export function SearchForm({
       {showRecent && recent.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
           <span className="text-[var(--fg-dim)]">Recent:</span>
-          {recent.map((item) => (
-            <Link
-              key={item}
-              href={`/search/?q=${encodeURIComponent(item)}`}
-              className="rounded border border-[var(--border)] bg-[var(--bg-soft)] px-2 py-1 text-[var(--fg)] transition hover:border-[var(--accent)]"
-              onClick={() => pushRecentSearch(item)}
-            >
-              {item}
-            </Link>
-          ))}
+          {recent.map((item) => {
+            const params = new URLSearchParams();
+            params.set("q", item);
+            if (instrument && instrument !== "all") params.set("instrument", instrument);
+            if (difficulty) params.set("difficulty", difficulty);
+            if (capo) params.set("capo", capo);
+            if (sort) params.set("sort", sort);
+            return (
+              <Link
+                key={item}
+                href={`/search/?${params.toString()}`}
+                className="rounded border border-[var(--border)] bg-[var(--bg-soft)] px-2 py-1 text-[var(--fg)] transition hover:border-[var(--accent)]"
+                onClick={() => pushRecentSearch(item)}
+              >
+                {item}
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>

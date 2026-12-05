@@ -1,3 +1,5 @@
+import type { CapoUsage } from "./filters";
+
 export type TabSource = "songsterr" | "demo";
 
 export type SearchResult = {
@@ -9,6 +11,8 @@ export type SearchResult = {
   tabTypes: string[];
   source: TabSource;
   difficulty?: number | null;
+  /** Open-position vs capo arrangement for practice filtering. */
+  capoUsage?: CapoUsage;
   sample?: boolean;
 };
 
@@ -53,6 +57,9 @@ export type TabDetail = {
   chords: string[];
   sections: SheetSection[];
   sample: boolean;
+  capoUsage?: CapoUsage;
+  /** Suggested practice capo fret when usage is optional/required. */
+  suggestedCapo?: number;
   attribution?: string;
   songsterrUrl?: string;
 };
