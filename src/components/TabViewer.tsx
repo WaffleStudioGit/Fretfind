@@ -75,14 +75,14 @@ function SectionBlock({
         <div className="h-px min-w-0 flex-1 bg-[var(--border)]" aria-hidden />
       </div>
       {tabby ? (
-        <div className="tab-sheet-frame min-w-0 overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[var(--bg-deep)] shadow-[inset_0_1px_0_color-mix(in_srgb,var(--fg)_7%,transparent)]">
+        <div className="tab-sheet-frame min-w-0 overflow-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-deep)]">
           <TabStaff section={section} fontSize={fontSize} />
         </div>
       ) : (
         <div
-          className={`min-w-0 rounded-lg border px-3.5 py-3.5 sm:px-4 ${
+          className={`min-w-0 rounded-md border px-3.5 py-3.5 sm:px-4 ${
             isOverview
-              ? "border-[var(--border-strong)] bg-[color-mix(in_srgb,var(--bg-raised)_88%,var(--accent))] shadow-[var(--shadow-soft)]"
+              ? "border-[var(--border-strong)] bg-[var(--bg-raised)]"
               : "border-[var(--border)] bg-[var(--bg-raised)]"
           }`}
         >
@@ -366,7 +366,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         onExportPdf={exportPdf}
       />
 
-      <aside className="tab-aside mt-4 grid gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg-soft)] p-4 sm:grid-cols-2 lg:grid-cols-4 print:hidden stage-hide">
+      <aside className="tab-aside mt-4 grid gap-3 rounded-md border border-[var(--border)] bg-[var(--bg-soft)] p-4 sm:grid-cols-2 lg:grid-cols-4 print:hidden stage-hide">
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--fg-muted)]">
             Solo guitar
@@ -397,7 +397,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
       </aside>
 
       {voicings.length > 0 && (
-        <section className="chord-strip sticky z-30 mt-4 rounded-lg border border-[var(--border)] bg-[var(--bg)]/96 px-2.5 py-3 backdrop-blur sm:px-3">
+        <section className="chord-strip sticky z-30 mt-4 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-3 sm:px-3">
           <div className="mb-2 flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--fg-muted)] sm:text-xs">
             <span>
               Chord diagrams
@@ -405,7 +405,6 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
               {lefty ? " · lefty" : ""}
               {" · tap to hear"}
             </span>
-            <span className="normal-case tracking-normal font-normal md:hidden">swipe →</span>
           </div>
           <div className="chord-strip-inner md:w-full md:max-w-none md:flex-wrap">
             {voicings.map((chord) => (

@@ -20,7 +20,7 @@ export function ResultsList({ results }: Props) {
         <li key={`${item.source}-${item.id}`} className="min-w-0">
           <Link
             href={`/tab/?id=${encodeURIComponent(item.id)}`}
-            className="flex h-full flex-col rounded-md border border-[var(--border-strong)] bg-[var(--bg-raised)] px-4 py-3.5 shadow-[var(--shadow)] transition hover:border-[var(--accent)]"
+            className="flex h-full flex-col rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-3.5 transition hover:border-[var(--accent)]"
           >
             <span className="font-medium text-[var(--fg)]">
               {item.title}

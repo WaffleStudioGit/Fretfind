@@ -6,6 +6,7 @@ import {
   THEME_STORAGE_KEY,
   THEMES,
   isThemeId,
+  resolveThemeId,
   type ThemeId,
 } from "@/lib/themes";
 
@@ -19,9 +20,12 @@ export function ThemeSwitcher() {
 
   useEffect(() => {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    const next = isThemeId(stored) ? stored : DEFAULT_THEME;
+    const next = resolveThemeId(stored);
     setTheme(next);
     applyTheme(next);
+    if (stored !== next) {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
+    }
     setReady(true);
   }, []);
 

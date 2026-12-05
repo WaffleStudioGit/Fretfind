@@ -1,7 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { FontSize } from "./PracticeToolbar";
+import {
+  estimateMonoColumns,
+  isStaffLine,
+  wrapStaffSystems,
+} from "@/lib/tab-wrap";
 import type { SheetSection } from "@/lib/types";
 
 const FONT_CLASS: Record<FontSize, string> = {
@@ -10,9 +15,11 @@ const FONT_CLASS: Record<FontSize, string> = {
   lg: "text-[15px] md:text-[17px] leading-[1.6]",
 };
 
-function isStaffLine(line: string): boolean {
-  return /^[eBGDAE]\|/.test(line.trim());
-}
+const FONT_PX: Record<FontSize, number> = {
+  sm: 12.5,
+  md: 14,
+  lg: 16,
+};
 
 function isChordCueLine(line: string): boolean {
   const t = line.trim();
@@ -121,29 +128,79 @@ export function TabStaff({ section, fontSize }: Props) {
           ))}
         </div>
       )}
-      {cueLines.length > 0 && (
-        <div className="tab-cues border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--accent)_7%,transparent)] px-3 py-2 font-[family-name:var(--font-mono)] text-xs font-semibold tracking-wide text-[var(--yellow)] sm:px-4 md:text-sm">
-          {cueLines.map((l) => (
-            <div key={l} className="tab-cue-line whitespace-pre">
-              {l}
-            </div>
-          ))}
-        </div>
-      )}
-      <div className={`tab-staff-body px-2 py-3 sm:px-3 ${FONT_CLASS[fontSize]}`}>
-        <pre className="tab-pre tab-pre-staff m-0 font-[family-name:var(--font-mono)] tracking-[0.04em] text-[var(--fg)]">
-          {staff.map((line, idx) => (
-            <div key={`${idx}-${line.slice(0, 8)}`} className="tab-staff-line whitespace-pre">
-              {renderStaffChars(line)}
-            </div>
-          ))}
-        </pre>
-      </div>
+      <VerticalStaff
+        staff={staff}
+        cueLines={cueLines}
+        fontSize={fontSize}
+      />
       {postamble.length > 0 && (
         <p className="border-t border-[var(--border)] px-3 py-2 text-xs leading-relaxed text-[var(--fg-muted)] sm:px-4">
           {postamble.join(" ")}
         </p>
       )}
+    </div>
+  );
+}
+
+function VerticalStaff({
+  staff,
+  cueLines,
+  fontSize,
+}: {
+  staff: string[];
+  cueLines: string[];
+  fontSize: FontSize;
+}) {
+  const measureRef = useRef<HTMLDivElement>(null);
+  const [cols, setCols] = useState(64);
+
+  useEffect(() => {
+    const el = measureRef.current;
+    if (!el) return;
+
+    const update = () => {
+      const width = el.clientWidth;
+      setCols(estimateMonoColumns(width, FONT_PX[fontSize], 0.04));
+    };
+    update();
+
+    const ro = new ResizeObserver(() => update());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [fontSize]);
+
+  // Group consecutive staff rows that already form separate source systems
+  // (blank-separated blocks are uncommon; treat all rows as one aligned block).
+  const systems = wrapStaffSystems(staff, cueLines, cols);
+
+  return (
+    <div
+      ref={measureRef}
+      className={`tab-staff-body tab-staff-vertical px-2 py-3 sm:px-3 ${FONT_CLASS[fontSize]}`}
+    >
+      {systems.map((system, sysIdx) => (
+        <div key={`sys-${sysIdx}`} className="tab-system">
+          {system.cues.length > 0 && (
+            <div className="tab-cues tab-cues-inline font-[family-name:var(--font-mono)] text-xs font-semibold tracking-wide text-[var(--yellow)] md:text-sm">
+              {system.cues.map((l, i) => (
+                <div key={`${sysIdx}-cue-${i}`} className="tab-cue-line whitespace-pre">
+                  {l}
+                </div>
+              ))}
+            </div>
+          )}
+          <pre className="tab-pre tab-pre-staff m-0 font-[family-name:var(--font-mono)] tracking-[0.04em] text-[var(--fg)]">
+            {system.staff.map((line, idx) => (
+              <div
+                key={`${sysIdx}-${idx}-${line.slice(0, 8)}`}
+                className="tab-staff-line whitespace-pre"
+              >
+                {renderStaffChars(line)}
+              </div>
+            ))}
+          </pre>
+        </div>
+      ))}
     </div>
   );
 }
