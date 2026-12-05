@@ -101,11 +101,11 @@ export default function SavedPage() {
                 .
               </p>
             ) : (
-              <ul className="mt-4 divide-y divide-[var(--border)] overflow-hidden rounded-md border border-[var(--border)] bg-[var(--bg-raised)]">
+              <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {rows.map((row) => (
                   <li
                     key={row.songId}
-                    className="flex flex-col gap-2 px-4 py-3 md:flex-row md:items-center md:justify-between"
+                    className="flex flex-col gap-3 rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-3"
                   >
                     <Link
                       href={`/tab/?id=${encodeURIComponent(row.songId)}`}

@@ -9,6 +9,8 @@ type Props = {
   initialQuery?: string;
   instrument?: string;
   large?: boolean;
+  /** Drop max-width so the field can fill its parent (ultrawide / full shell). */
+  fluid?: boolean;
   autoFocus?: boolean;
   showRecent?: boolean;
 };
@@ -17,6 +19,7 @@ export function SearchForm({
   initialQuery = "",
   instrument = "all",
   large = false,
+  fluid = false,
   autoFocus = false,
   showRecent = false,
 }: Props) {
@@ -48,8 +51,10 @@ export function SearchForm({
     go(query);
   }
 
+  const widthClass = fluid ? "w-full max-w-none" : large ? "w-full max-w-2xl" : "w-full max-w-xl";
+
   return (
-    <div className={`w-full ${large ? "max-w-2xl" : "max-w-xl"}`}>
+    <div className={widthClass}>
       <form onSubmit={onSubmit}>
         <label className="sr-only" htmlFor="fretfind-search">
           Search guitar tabs

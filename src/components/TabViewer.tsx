@@ -267,6 +267,36 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         tuningMidi={solo?.tuning}
       />
 
+      <aside className="tab-aside mt-4 grid gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg-soft)] p-4 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
+        <div>
+          <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--fg-muted)]">
+            Solo guitar
+          </h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg)]">
+            One combined practice part — overview, chords, and strum/riff.
+          </p>
+        </div>
+        <div>
+          <p className="text-xs uppercase tracking-wide text-[var(--fg-muted)]">Tuning</p>
+          <p className="mt-0.5 text-sm text-[var(--aqua)]">{tuning}</p>
+        </div>
+        {solo?.difficulty != null && (
+          <div>
+            <p className="text-xs uppercase tracking-wide text-[var(--fg-muted)]">Difficulty</p>
+            <p className="mt-0.5 text-sm text-[var(--fg)]">★ {solo.difficulty}</p>
+          </div>
+        )}
+        {chords.length > 0 && (
+          <div className="min-w-0 sm:col-span-2 lg:col-span-1">
+            <p className="text-xs uppercase tracking-wide text-[var(--fg-muted)]">Chords</p>
+            <p className="mt-0.5 break-words text-sm text-[var(--fg)]">
+              {chords.join(" · ")}
+              {capo > 0 ? ` · capo ${capo}` : ""}
+            </p>
+          </div>
+        )}
+      </aside>
+
       {voicings.length > 0 && (
         <section className="chord-strip sticky top-[2.75rem] z-30 mt-4 rounded-lg border border-[var(--border)] bg-[var(--bg)]/96 px-2.5 py-3 backdrop-blur sm:px-3 md:top-[3.25rem]">
           <div className="mb-2 flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--fg-muted)] sm:text-xs">
@@ -276,7 +306,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
             </span>
             <span className="normal-case tracking-normal font-normal md:hidden">swipe →</span>
           </div>
-          <div className="chord-strip-inner">
+          <div className="chord-strip-inner md:w-full md:max-w-none md:flex-wrap">
             {voicings.map((chord) => (
               <ChordDiagram
                 key={chord.symbol}
@@ -288,50 +318,13 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         </section>
       )}
 
-      <div className="mt-6 grid w-full min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_240px] xl:gap-8">
-        <div className="min-w-0 space-y-7">
-          {sections.map((section) => (
-            <SectionBlock key={section.name} section={section} fontSize={fontSize} />
-          ))}
-          {tab.attribution && (
-            <p className="text-xs leading-relaxed text-[var(--fg-muted)]">{tab.attribution}</p>
-          )}
-        </div>
-
-        <aside className="tab-aside hidden h-fit min-w-0 rounded-lg border border-[var(--border)] bg-[var(--bg-soft)] p-4 xl:block print:hidden">
-          <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--fg-muted)]">
-            Solo guitar
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--fg)]">
-            One combined practice part — overview, chords, and strum/riff.
-          </p>
-          <dl className="mt-4 space-y-3 text-xs text-[var(--fg-muted)]">
-            <div>
-              <dt className="uppercase tracking-wide">Tuning</dt>
-              <dd className="mt-0.5 text-sm text-[var(--aqua)]">{tuning}</dd>
-            </div>
-            {solo?.difficulty != null && (
-              <div>
-                <dt className="uppercase tracking-wide">Difficulty</dt>
-                <dd className="mt-0.5 text-sm text-[var(--fg)]">★ {solo.difficulty}</dd>
-              </div>
-            )}
-            {chords.length > 0 && (
-              <div>
-                <dt className="uppercase tracking-wide">Chords</dt>
-                <dd className="mt-0.5 break-words text-sm text-[var(--fg)]">
-                  {chords.join(" · ")}
-                </dd>
-              </div>
-            )}
-            {capo > 0 && (
-              <div>
-                <dt className="uppercase tracking-wide">Capo</dt>
-                <dd className="mt-0.5 text-sm text-[var(--fg)]">Fret {capo}</dd>
-              </div>
-            )}
-          </dl>
-        </aside>
+      <div className="mt-6 w-full min-w-0 space-y-7">
+        {sections.map((section) => (
+          <SectionBlock key={section.name} section={section} fontSize={fontSize} />
+        ))}
+        {tab.attribution && (
+          <p className="text-xs leading-relaxed text-[var(--fg-muted)]">{tab.attribution}</p>
+        )}
       </div>
 
       <ShortcutsHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
