@@ -40,7 +40,8 @@ export default function AccountPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-8">
+    <div className="shell py-8">
+      <div className="shell-form">
       <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold">
         Account
       </h1>
@@ -177,6 +178,7 @@ export default function AccountPage() {
           {message && <p className="mt-4 text-sm text-[var(--aqua)]">{message}</p>}
         </>
       )}
+      </div>
     </div>
   );
 }

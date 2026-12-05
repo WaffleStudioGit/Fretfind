@@ -17,18 +17,18 @@ export default function ChordsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="shell py-8">
       <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold">
         Guitar chord library
       </h1>
-      <p className="mt-1 text-sm text-[var(--fg-dim)]">
+      <p className="shell-prose mt-1 text-sm text-[var(--fg-dim)]">
         {stats.voicings.toLocaleString()} chord qualities ·{" "}
         {stats.positions.toLocaleString()} fingerings from open chords-db.
         Fretfind is guitar only — this library covers guitar voicings for chord
         practice.
       </p>
 
-      <form className="mt-6 max-w-md" onSubmit={onSubmit}>
+      <form className="shell-form mt-6" onSubmit={onSubmit}>
         <label className="sr-only" htmlFor="chord-q">
           Filter chords
         </label>
@@ -50,7 +50,7 @@ export default function ChordsPage() {
         </div>
       </form>
 
-      <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+      <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 2xl:grid-cols-10">
         {chords.map((chord) => (
           <div
             key={chord.symbol}
