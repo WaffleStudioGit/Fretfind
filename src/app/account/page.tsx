@@ -23,6 +23,10 @@ export default function AccountPage() {
     setError(null);
     setMessage(null);
     try {
+      if (!dbAvailable) {
+        setError("Accounts are temporarily unavailable. Try again later.");
+        return;
+      }
       if (mode === "login") {
         const res = await login(loginId.trim(), password);
         if (!res.ok) setError(res.message || "Login failed.");
@@ -48,25 +52,10 @@ export default function AccountPage() {
           </h1>
           <p className="mt-2 text-sm text-[var(--fg-muted)] md:text-base">
             Optional. Search, practice tabs, chords, and themes work without signing in.
-            Local saves stay in this browser; with MySQL configured, login syncs favorites
-            to the cloud.
+            Local favorites stay in this browser; signing in syncs them across devices.
           </p>
 
-          {!ready ? (
-            <p className="mt-8 text-[var(--fg-dim)]">Loading…</p>
-          ) : (
-            <div
-              className={`mt-6 rounded-md border px-4 py-3 text-sm ${
-                dbAvailable
-                  ? "border-[var(--aqua)]/40 bg-[var(--bg-soft)] text-[var(--fg)]"
-                  : "border-[var(--yellow)]/50 bg-[var(--bg-soft)] text-[var(--fg)]"
-              }`}
-            >
-              {dbAvailable
-                ? "MySQL is configured — cloud accounts are available."
-                : "MySQL is not configured yet. Paste credentials into htdocs/api/config.local.php (see config.example.php) and import migrations/schema-mysql.sql. Until then, everything still works with localStorage."}
-            </div>
-          )}
+          {!ready ? <p className="mt-8 text-[var(--fg-dim)]">Loading…</p> : null}
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             <Link
@@ -148,7 +137,7 @@ export default function AccountPage() {
                       onChange={(e) => setLoginId(e.target.value)}
                       autoComplete="username"
                       required
-                      disabled={!dbAvailable || busy}
+                      disabled={busy}
                     />
                   </label>
                 ) : (
@@ -161,7 +150,7 @@ export default function AccountPage() {
                         onChange={(e) => setUsername(e.target.value)}
                         autoComplete="username"
                         required
-                        disabled={!dbAvailable || busy}
+                        disabled={busy}
                       />
                     </label>
                     <label className="block text-sm">
@@ -173,7 +162,7 @@ export default function AccountPage() {
                         onChange={(e) => setEmail(e.target.value)}
                         autoComplete="email"
                         required
-                        disabled={!dbAvailable || busy}
+                        disabled={busy}
                       />
                     </label>
                   </>
@@ -188,13 +177,13 @@ export default function AccountPage() {
                     autoComplete={mode === "login" ? "current-password" : "new-password"}
                     required
                     minLength={8}
-                    disabled={!dbAvailable || busy}
+                    disabled={busy}
                   />
                 </label>
                 <button
                   type="submit"
                   className="tool-btn tool-btn-active"
-                  disabled={!dbAvailable || busy}
+                  disabled={busy}
                 >
                   {busy ? "…" : mode === "login" ? "Sign in" : "Create account"}
                 </button>

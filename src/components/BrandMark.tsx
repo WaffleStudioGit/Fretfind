@@ -8,7 +8,7 @@ type Props = {
 };
 
 const MARK = {
-  sm: { px: 32, className: "h-8 w-8" },
+  sm: { px: 28, className: "h-7 w-7" },
   lg: { px: 44, className: "h-11 w-11" },
   hero: { px: 72, className: "h-14 w-14 md:h-[4.5rem] md:w-[4.5rem]" },
 } as const;
@@ -35,7 +35,7 @@ export function BrandMark({ size = "sm", className = "", withWordmark }: Props) 
         width={mark.px}
         height={mark.px}
         priority={size === "hero" || size === "sm"}
-        className={`${mark.className} shrink-0 rounded-md object-contain`}
+        className={`${mark.className} shrink-0 object-contain ${size === "sm" ? "" : "rounded-md"}`}
       />
       {showWord ? (
         <Image

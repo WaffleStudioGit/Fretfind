@@ -19,7 +19,7 @@ export function SiteNav({ viewerName }: Props) {
       <div className="shell flex h-11 w-full min-w-0 items-center gap-2 sm:h-12 sm:gap-3">
         <Link
           href="/"
-          className="shrink-0 rounded-md border border-[var(--border)] bg-[var(--bg-soft)]/80 px-2 py-1 transition hover:border-[var(--accent)] hover:bg-[var(--bg-raised)] sm:px-2.5 sm:py-1.5 md:order-last"
+          className="brand-home shrink-0 leading-none transition opacity-95 hover:opacity-100 md:order-last"
           aria-label="Fretfind home"
         >
           <BrandMark size="sm" withWordmark={false} />
