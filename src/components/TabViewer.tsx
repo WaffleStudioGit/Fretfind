@@ -397,7 +397,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
       </aside>
 
       {voicings.length > 0 && (
-        <section className="chord-strip sticky top-[2.75rem] z-30 mt-4 rounded-lg border border-[var(--border)] bg-[var(--bg)]/96 px-2.5 py-3 backdrop-blur sm:px-3 md:top-[3.25rem]">
+        <section className="chord-strip sticky z-30 mt-4 rounded-lg border border-[var(--border)] bg-[var(--bg)]/96 px-2.5 py-3 backdrop-blur sm:px-3">
           <div className="mb-2 flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--fg-muted)] sm:text-xs">
             <span>
               Chord diagrams

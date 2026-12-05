@@ -1,7 +1,7 @@
 <?php
 /**
- * Loads DB settings. Without config.local.php, auth/cloud saves stay disabled
- * and the JS client keeps using localStorage.
+ * Loads DB settings. Without config.local.php, auth/cloud saves stay disabled;
+ * guests can still search and practice, but Save / My tabs require MySQL.
  */
 $defaults = [
   "db_enabled" => false,

@@ -5,7 +5,6 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { TabViewer } from "@/components/TabViewer";
 import { getChords } from "@/lib/chords";
-import { isSaved } from "@/lib/local-saves";
 import { getTab } from "@/lib/songsterr";
 import type { ChordVoicing, TabDetail } from "@/lib/types";
 
@@ -15,7 +14,6 @@ function TabInner() {
 
   const [tab, setTab] = useState<TabDetail | null>(null);
   const [voicings, setVoicings] = useState<ChordVoicing[]>([]);
-  const [saved, setSaved] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "missing">("loading");
 
   useEffect(() => {
@@ -34,7 +32,6 @@ function TabInner() {
       }
       setTab(detail);
       setVoicings(getChords(detail.chords));
-      setSaved(isSaved(detail.id));
       setStatus("ready");
     });
     return () => {
@@ -73,7 +70,7 @@ function TabInner() {
           ← Back to search
         </Link>
       </div>
-      <TabViewer tab={tab} voicings={voicings} saved={saved} />
+      <TabViewer tab={tab} voicings={voicings} saved={false} />
     </div>
   );
 }

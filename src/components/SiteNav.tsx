@@ -16,7 +16,7 @@ export function SiteNav({ viewerName }: Props) {
 
   return (
     <header className="site-header sticky top-0 z-40 w-full max-w-full border-b border-[var(--border)] bg-[var(--bg)]/94 backdrop-blur-md print:hidden">
-      <div className="shell flex h-11 w-full min-w-0 items-center gap-2 sm:h-12 sm:gap-3">
+      <div className="site-header-inner shell flex h-11 w-full min-w-0 items-center gap-2 sm:h-12 sm:gap-3">
         <Link
           href="/"
           className="brand-home shrink-0 leading-none transition opacity-95 hover:opacity-100 md:order-last"
