@@ -308,21 +308,26 @@ a {
   border-radius: 0;
 }
 
-/* Sticky top bar: paint under Dynamic Island / status bar, keep controls below notch */
+/* Sticky top bar: paint under Dynamic Island / status bar, keep controls below notch.
+   constant() = older iOS; env() = modern. Outer sticky fills the unsafe area; inner row stays clear. */
 .site-header {
-  /* Extend opaque/blurred bar into the unsafe top inset while content stays clear */
+  padding-top: constant(safe-area-inset-top);
   padding-top: env(safe-area-inset-top, 0px);
+  padding-right: constant(safe-area-inset-right);
   padding-right: env(safe-area-inset-right, 0px);
+  padding-left: constant(safe-area-inset-left);
   padding-left: env(safe-area-inset-left, 0px);
 }
 
 .chord-strip {
   /* Sit just under sticky site-header (h-11 / sm:h-12) + safe-area */
+  top: calc(2.75rem + constant(safe-area-inset-top));
   top: calc(2.75rem + env(safe-area-inset-top, 0px));
 }
 
 @media (min-width: 640px) {
   .chord-strip {
+    top: calc(3rem + constant(safe-area-inset-top));
     top: calc(3rem + env(safe-area-inset-top, 0px));
   }
 }
