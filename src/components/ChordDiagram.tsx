@@ -11,12 +11,12 @@ type Props = {
 export function ChordDiagram({ symbol, position, compact = false }: Props) {
   const strings = 6;
   const fretsOnChord = 4;
-  const width = compact ? 72 : 96;
-  const height = compact ? 92 : 120;
-  const padX = 14;
-  const padY = 22;
+  const width = compact ? 76 : 104;
+  const height = compact ? 98 : 128;
+  const padX = 16;
+  const padY = 24;
   const gridW = width - padX * 2;
-  const gridH = height - padY - 14;
+  const gridH = height - padY - 16;
   const stringGap = gridW / (strings - 1);
   const fretGap = gridH / fretsOnChord;
 
@@ -26,8 +26,10 @@ export function ChordDiagram({ symbol, position, compact = false }: Props) {
   const barres = position.barres || [];
 
   return (
-    <div className="inline-flex flex-col items-center gap-1">
-      <div className="text-sm font-semibold text-[var(--fg)]">{symbol}</div>
+    <div className="chord-card inline-flex flex-col items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-2.5 py-2 shadow-[var(--shadow-soft)]">
+      <div className="font-[family-name:var(--font-display)] text-sm font-bold tracking-wide text-[var(--fg)]">
+        {symbol}
+      </div>
       <svg
         width={width}
         height={height}
@@ -37,18 +39,24 @@ export function ChordDiagram({ symbol, position, compact = false }: Props) {
         className="text-[var(--fg)]"
       >
         {base > 1 && (
-          <text x={4} y={padY + fretGap * 0.7} fontSize="10" fill="var(--fg-dim)">
-            {base}
+          <text
+            x={padX - 10}
+            y={padY + fretGap * 0.65}
+            fontSize="10"
+            fontWeight="700"
+            fill="var(--accent)"
+          >
+            {base}fr
           </text>
         )}
-        {/* nut or top line */}
         <line
           x1={padX}
           y1={padY}
           x2={padX + gridW}
           y2={padY}
           stroke="currentColor"
-          strokeWidth={base === 1 ? 4 : 1.5}
+          strokeWidth={base === 1 ? 5 : 1.75}
+          strokeLinecap="round"
         />
         {Array.from({ length: fretsOnChord }).map((_, i) => (
           <line
@@ -58,8 +66,8 @@ export function ChordDiagram({ symbol, position, compact = false }: Props) {
             x2={padX + gridW}
             y2={padY + fretGap * (i + 1)}
             stroke="currentColor"
-            strokeWidth={1}
-            opacity={0.7}
+            strokeWidth={1.15}
+            opacity={0.55}
           />
         ))}
         {Array.from({ length: strings }).map((_, i) => (
@@ -70,8 +78,8 @@ export function ChordDiagram({ symbol, position, compact = false }: Props) {
             x2={padX + stringGap * i}
             y2={padY + gridH}
             stroke="currentColor"
-            strokeWidth={1}
-            opacity={0.85}
+            strokeWidth={i === 0 || i === strings - 1 ? 1.4 : 1.1}
+            opacity={0.9}
           />
         ))}
 
@@ -86,12 +94,13 @@ export function ChordDiagram({ symbol, position, compact = false }: Props) {
           return (
             <rect
               key={`barre-${barreFret}`}
-              x={x1 - 6}
-              y={y - 6}
-              width={x2 - x1 + 12}
-              height={12}
-              rx={6}
+              x={x1 - 7}
+              y={y - 6.5}
+              width={x2 - x1 + 14}
+              height={13}
+              rx={6.5}
               fill="var(--accent)"
+              opacity={0.95}
             />
           );
         })}
@@ -105,7 +114,8 @@ export function ChordDiagram({ symbol, position, compact = false }: Props) {
                 x={x}
                 y={padY - 8}
                 textAnchor="middle"
-                fontSize="11"
+                fontSize="12"
+                fontWeight="700"
                 fill="var(--red)"
               >
                 ×
@@ -118,10 +128,10 @@ export function ChordDiagram({ symbol, position, compact = false }: Props) {
                 key={`open-${stringIndex}`}
                 cx={x}
                 cy={padY - 9}
-                r={4}
+                r={4.5}
                 fill="none"
                 stroke="var(--aqua)"
-                strokeWidth={1.5}
+                strokeWidth={1.75}
               />
             );
           }
@@ -129,7 +139,7 @@ export function ChordDiagram({ symbol, position, compact = false }: Props) {
           const finger = fingers[stringIndex];
           return (
             <g key={`dot-${stringIndex}`}>
-              <circle cx={x} cy={y} r={7} fill="var(--accent)" />
+              <circle cx={x} cy={y} r={7.5} fill="var(--accent)" />
               {finger > 0 && (
                 <text
                   x={x}
