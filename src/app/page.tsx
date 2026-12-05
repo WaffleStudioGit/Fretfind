@@ -18,7 +18,7 @@ export default function HomePage() {
               </div>
               <p className="hero-sub mt-5 max-w-2xl text-base text-[var(--fg-dim)] md:text-lg">
                 Guitar tabs &amp; chords — readable practice tabs with real fret
-                numbers, chord diagrams, and a saved list for songs you are learning.
+                numbers, chord diagrams, and a cloud saved list when you sign in.
               </p>
             </div>
             <div className="flex flex-wrap items-end gap-3 text-sm text-[var(--fg-dim)] lg:justify-end">

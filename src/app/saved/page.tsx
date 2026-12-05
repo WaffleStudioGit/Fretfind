@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
-import { deleteSave, listSaves, type SavedTab } from "@/lib/saves";
+import { deleteSave, listSaves, SaveAuthError, type SavedTab } from "@/lib/saves";
 import { SetlistPanel } from "@/components/practice/SetlistPanel";
 import {
   clearRecentSearches,
@@ -12,24 +12,42 @@ import {
 import { pullPracticeCloud } from "@/lib/practice-store";
 
 export default function SavedPage() {
-  const { ready: authReady, user } = useAuth();
+  const { ready: authReady, user, dbAvailable } = useAuth();
   const loggedIn = Boolean(user);
   const [rows, setRows] = useState<SavedTab[]>([]);
-  const [mode, setMode] = useState<"cloud" | "local">("local");
   const [recent, setRecent] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authReady) return;
     let cancelled = false;
     async function load() {
-      if (loggedIn) await pullPracticeCloud(true);
-      const result = await listSaves(loggedIn);
-      if (cancelled) return;
-      setRows(result.rows);
-      setMode(result.mode);
       setRecent(listRecentSearches());
-      setReady(true);
+      setError(null);
+      if (!loggedIn) {
+        if (!cancelled) {
+          setRows([]);
+          setReady(true);
+        }
+        return;
+      }
+      try {
+        await pullPracticeCloud(true);
+        const result = await listSaves(true);
+        if (cancelled) return;
+        setRows(result);
+      } catch (err) {
+        if (cancelled) return;
+        setRows([]);
+        setError(
+          err instanceof SaveAuthError
+            ? "Sign in to see your cloud favorites."
+            : "Could not load cloud favorites.",
+        );
+      } finally {
+        if (!cancelled) setReady(true);
+      }
     }
     load();
     return () => {
@@ -38,7 +56,7 @@ export default function SavedPage() {
   }, [authReady, loggedIn]);
 
   async function remove(songId: string) {
-    await deleteSave(songId, loggedIn);
+    await deleteSave(songId, true);
     setRows((prev) => prev.filter((row) => row.songId !== songId));
   }
 
@@ -48,9 +66,9 @@ export default function SavedPage() {
         My tabs
       </h1>
       <p className="mt-1 text-sm text-[var(--fg-dim)]">
-        {mode === "cloud"
-          ? "Favorites sync to your account. A local cache stays in this browser too."
-          : "Saved tabs and recent searches stay in this browser. Sign in to sync across devices."}{" "}
+        {loggedIn
+          ? "Favorites sync to your Fretfind account (MySQL). Recent searches stay on this device."
+          : "Saved favorites live in your account. Search and practice still work as a guest."}{" "}
         <Link href="/account/" className="text-[var(--accent)] hover:underline">
           Account
         </Link>
@@ -91,51 +109,77 @@ export default function SavedPage() {
             </section>
           )}
 
-          <SetlistPanel songIds={rows.map((r) => r.songId)} />
-
-          <section className="mt-10">
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold">
-              Saved favorites
-            </h2>
-            {rows.length === 0 ? (
-              <p className="mt-4 rounded-md border border-[var(--border)] bg-[var(--bg-soft)] px-4 py-8 text-center text-[var(--fg-dim)]">
-                No saved tabs yet.{" "}
-                <Link href="/search/" className="text-[var(--accent)] hover:underline">
-                  Search and save one
-                </Link>
-                .
+          {!loggedIn ? (
+            <section className="mt-10 rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-5 py-8 text-center sm:px-8">
+              <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold">
+                Sign in to save tabs
+              </h2>
+              <p className="mx-auto mt-2 max-w-md text-sm text-[var(--fg-dim)]">
+                Guests can search, open practice tabs, chords, and tools. Saving favorites and
+                your cloud list need a free account.
               </p>
-            ) : (
-              <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {rows.map((row) => (
-                  <li
-                    key={row.songId}
-                    className="flex flex-col gap-3 rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-3"
-                  >
-                    <Link
-                      href={`/tab/?id=${encodeURIComponent(row.songId)}`}
-                      className="min-w-0 flex-1 hover:opacity-90"
-                    >
-                      <span className="font-medium text-[var(--fg)]">{row.title}</span>
-                      <span className="mt-0.5 block text-sm text-[var(--fg-dim)]">
-                        {row.artist}
-                      </span>
-                      <span className="mt-1 block text-xs uppercase tracking-wide text-[var(--aqua)]">
-                        {row.tabType} · {row.source}
-                      </span>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  href={dbAvailable ? "/account/?next=/saved/" : "/account/"}
+                  className="tool-btn tool-btn-active"
+                >
+                  Sign in / create account
+                </Link>
+                <Link href="/search/" className="tool-btn">
+                  Keep searching
+                </Link>
+              </div>
+            </section>
+          ) : (
+            <>
+              {error && <p className="mt-6 text-sm text-[var(--red)]">{error}</p>}
+              <SetlistPanel songIds={rows.map((r) => r.songId)} />
+
+              <section className="mt-10">
+                <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold">
+                  Cloud favorites
+                </h2>
+                {rows.length === 0 ? (
+                  <p className="mt-4 rounded-md border border-[var(--border)] bg-[var(--bg-soft)] px-4 py-8 text-center text-[var(--fg-dim)]">
+                    No saved tabs yet.{" "}
+                    <Link href="/search/" className="text-[var(--accent)] hover:underline">
+                      Search and save one
                     </Link>
-                    <button
-                      type="button"
-                      className="tool-btn shrink-0 self-start"
-                      onClick={() => remove(row.songId)}
-                    >
-                      Remove
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+                    .
+                  </p>
+                ) : (
+                  <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {rows.map((row) => (
+                      <li
+                        key={row.songId}
+                        className="flex flex-col gap-3 rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-3"
+                      >
+                        <Link
+                          href={`/tab/?id=${encodeURIComponent(row.songId)}`}
+                          className="min-w-0 flex-1 hover:opacity-90"
+                        >
+                          <span className="font-medium text-[var(--fg)]">{row.title}</span>
+                          <span className="mt-0.5 block text-sm text-[var(--fg-dim)]">
+                            {row.artist}
+                          </span>
+                          <span className="mt-1 block text-xs uppercase tracking-wide text-[var(--aqua)]">
+                            {row.tabType} · {row.source}
+                          </span>
+                        </Link>
+                        <button
+                          type="button"
+                          className="tool-btn shrink-0 self-start"
+                          onClick={() => remove(row.songId)}
+                        >
+                          Remove
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </>
+          )}
         </>
       )}
     </div>
