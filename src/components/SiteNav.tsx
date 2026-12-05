@@ -22,7 +22,7 @@ export function SiteNav({ viewerName }: Props) {
           <Link
             href="/"
             className="brand-home shrink-0 leading-none transition opacity-95 hover:opacity-100 md:order-last"
-            aria-label="Fretfind home"
+            aria-label="FretFind home"
           >
             <BrandMark size="sm" withWordmark showMark={false} />
           </Link>

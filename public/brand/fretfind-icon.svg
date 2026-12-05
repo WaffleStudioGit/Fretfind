@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="Fretfind">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="FretFind">
   <rect width="128" height="128" rx="26" fill="#1c1917"/>
   <!-- Italic FF pair -->
   <g transform="translate(64 66) skewX(-12) translate(-64 -66)">

@@ -24,7 +24,7 @@ export default function ChordsPage() {
       <p className="shell-prose mt-1 text-sm text-[var(--fg-dim)]">
         {stats.voicings.toLocaleString()} chord qualities ·{" "}
         {stats.positions.toLocaleString()} fingerings from open chords-db.
-        Fretfind is guitar only — this library covers guitar voicings for chord
+        FretFind is guitar only — this library covers guitar voicings for chord
         practice.
       </p>
 

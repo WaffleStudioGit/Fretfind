@@ -1,7 +1,7 @@
 {
   "id": "/?homescreen=ff-v2",
-  "name": "Fretfind",
-  "short_name": "Fretfind",
+  "name": "FretFind",
+  "short_name": "FretFind",
   "description": "Guitar tabs & chords",
   "start_url": "/?source=pwa-v2",
   "scope": "/",

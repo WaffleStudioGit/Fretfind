@@ -47,7 +47,7 @@ export default function HomePage() {
               Practice sheets
             </h2>
             <p className="text-sm text-[var(--fg-dim)]">
-              Original Fretfind samples — always available offline from the demo catalog.
+              Original FretFind samples — always available offline from the demo catalog.
             </p>
           </div>
           <Link href="/search/" className="shrink-0 text-sm text-[var(--aqua)] hover:underline">

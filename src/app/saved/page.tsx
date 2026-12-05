@@ -67,7 +67,7 @@ export default function SavedPage() {
       </h1>
       <p className="mt-1 text-sm text-[var(--fg-dim)]">
         {loggedIn
-          ? "Favorites sync to your Fretfind account (MySQL). Recent searches stay on this device."
+          ? "Favorites sync to your FretFind account (MySQL). Recent searches stay on this device."
           : "Saved favorites live in your account. Search and practice still work as a guest."}{" "}
         <Link href="/account/" className="text-[var(--accent)] hover:underline">
           Account

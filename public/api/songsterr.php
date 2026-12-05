@@ -8,7 +8,7 @@ header("Cache-Control: public, max-age=120");
 
 $endpoint = $_GET["endpoint"] ?? "";
 $ua =
-  "Fretfind/1.0 (+https://github.com/WaffleStudioGit/Fretfind; non-commercial practice client)";
+  "FretFind/1.0 (+https://github.com/WaffleStudioGit/Fretfind; non-commercial practice client)";
 
 if ($endpoint === "songs") {
   $pattern = (string) ($_GET["pattern"] ?? "");
