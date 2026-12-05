@@ -2,11 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChordDiagram } from "./ChordDiagram";
-import { PracticeToolbar, type FontSize } from "./PracticeToolbar";
+import { PracticeToolbar, type FontSize, type ViewMode } from "./PracticeToolbar";
+import { FollowArtistButton } from "./practice/FollowArtistButton";
+import { PracticeNotes } from "./practice/PracticeNotes";
+import { ProgressionBuilder } from "./practice/ProgressionBuilder";
+import { SimilarSongs } from "./practice/SimilarSongs";
 import { SaveTabButton } from "./SaveTabButton";
 import { ShortcutsHelp } from "./ShortcutsHelp";
 import { TabStaff } from "./TabStaff";
 import { getChords } from "@/lib/chords";
+import { buildShareUrl, readPracticeParams } from "@/lib/share-url";
 import { formatTuning } from "@/lib/songsterr";
 import { transposeSectionLine, transposeSymbols } from "@/lib/transpose";
 import type { ChordVoicing, SheetSection, TabDetail } from "@/lib/types";
@@ -25,6 +30,21 @@ const FONT_CLASS: Record<FontSize, string> = {
 
 function isTabStaff(lines: string[]): boolean {
   return lines.filter((l) => /^[eBGDAE]\|/.test(l.trim())).length >= 4;
+}
+
+function sectionMatchesView(name: string, mode: ViewMode): boolean {
+  if (mode === "all") return true;
+  const n = name.toLowerCase();
+  const finger = /finger|melody|solo|arpeggio|pick/.test(n);
+  const strum = /strum|chord|verse|chorus|bridge|overview|rhythm/.test(n);
+  if (mode === "fingerstyle") return finger || (!strum && isLikelyFingerName(n));
+  // strum: prefer lyric/chord sections; keep overview; hide pure fingerstyle patterns
+  if (finger && !strum) return false;
+  return true;
+}
+
+function isLikelyFingerName(n: string) {
+  return n.includes("tab") || n.includes("pattern");
 }
 
 function SectionBlock({
@@ -103,7 +123,33 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
   const [helpOpen, setHelpOpen] = useState(false);
   const [autoScroll, setAutoScroll] = useState(false);
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
+  const [shareStatus, setShareStatus] = useState<string | null>(null);
+  const [bpm, setBpm] = useState(100);
+  const [metroRunning, setMetroRunning] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>("all");
+  const [lefty, setLefty] = useState(false);
+  const [stage, setStage] = useState(false);
+  const [loopSection, setLoopSection] = useState<string | null>(null);
   const scrollRef = useRef<number | null>(null);
+  const hydrated = useRef(false);
+
+  useEffect(() => {
+    if (hydrated.current || typeof window === "undefined") return;
+    hydrated.current = true;
+    const params = readPracticeParams(new URLSearchParams(window.location.search));
+    if (params.capo != null) setCapo(params.capo);
+    if (params.transpose != null) setSemitones(params.transpose);
+    if (params.bpm != null) setBpm(params.bpm);
+    if (params.view) setViewMode(params.view);
+    if (params.lefty) setLefty(true);
+    if (params.stage) setStage(true);
+    if (params.loop) setLoopSection(params.loop);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("stage-mode", stage);
+    return () => document.documentElement.classList.remove("stage-mode");
+  }, [stage]);
 
   const offset = semitones + capo;
   const chords = useMemo(
@@ -116,12 +162,19 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
   }, [chords, initialVoicings, offset]);
 
   const sections = useMemo(() => {
-    if (offset === 0) return tab.sections;
-    return tab.sections.map((section) => ({
-      ...section,
-      lines: section.lines.map((line) => transposeSectionLine(line, offset)),
-    }));
-  }, [offset, tab.sections]);
+    let next = tab.sections;
+    if (offset !== 0) {
+      next = next.map((section) => ({
+        ...section,
+        lines: section.lines.map((line) => transposeSectionLine(line, offset)),
+      }));
+    }
+    if (loopSection) {
+      const looped = next.filter((s) => s.name === loopSection);
+      if (looped.length) next = looped;
+    }
+    return next.filter((s) => sectionMatchesView(s.name, viewMode));
+  }, [offset, tab.sections, viewMode, loopSection]);
 
   const bumpFont = useCallback((dir: 1 | -1) => {
     setFontSize((cur) => {
@@ -141,6 +194,31 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
     }
     window.setTimeout(() => setCopyStatus(null), 1500);
   }, [chords]);
+
+  const shareUrl = useCallback(async () => {
+    const path = buildShareUrl(window.location.pathname + window.location.search, {
+      capo,
+      transpose: semitones,
+      bpm,
+      view: viewMode === "fingerstyle" || viewMode === "strum" ? viewMode : undefined,
+      lefty,
+      stage,
+      loop: loopSection || undefined,
+    });
+    const full = `${window.location.origin}${path}`;
+    window.history.replaceState(null, "", path);
+    try {
+      await navigator.clipboard.writeText(full);
+      setShareStatus("Link copied");
+    } catch {
+      setShareStatus("Updated URL");
+    }
+    window.setTimeout(() => setShareStatus(null), 1600);
+  }, [capo, semitones, bpm, viewMode, lefty, stage, loopSection]);
+
+  const exportPdf = useCallback(() => {
+    window.print();
+  }, []);
 
   useEffect(() => {
     if (!autoScroll) {
@@ -176,7 +254,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         bumpFont(-1);
       } else if (e.key === "m" || e.key === "M") {
         e.preventDefault();
-        document.querySelector<HTMLButtonElement>("[data-metro-toggle]")?.click();
+        setMetroRunning((v) => !v);
       } else if (e.key === "a" || e.key === "A") {
         e.preventDefault();
         setAutoScroll((v) => !v);
@@ -187,6 +265,12 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
       } else if (e.key === "p" || e.key === "P") {
         e.preventDefault();
         window.print();
+      } else if (e.key === "s" || e.key === "S") {
+        e.preventDefault();
+        setStage((v) => !v);
+      } else if (e.key === "l" || e.key === "L") {
+        e.preventDefault();
+        setLefty((v) => !v);
       } else if (e.key === "?") {
         e.preventDefault();
         setHelpOpen((v) => !v);
@@ -204,7 +288,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         }`;
 
   return (
-    <article className="tab-viewer shell w-full min-w-0 py-5 md:py-8">
+    <article className={`tab-viewer shell w-full min-w-0 py-5 md:py-8 ${stage ? "is-stage" : ""}`}>
       <header className="tab-hero flex min-w-0 flex-col gap-3 border-b border-[var(--border)] pb-5">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent)] sm:text-xs">
@@ -229,6 +313,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
             tabType="guitar"
             initiallySaved={saved}
           />
+          <FollowArtistButton artist={tab.artist} />
           {tab.songsterrUrl && (
             <a
               href={tab.songsterrUrl}
@@ -265,9 +350,23 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         onCopyChords={copyChords}
         copyStatus={copyStatus}
         tuningMidi={solo?.tuning}
+        bpm={bpm}
+        onBpm={setBpm}
+        metroRunning={metroRunning}
+        onMetroRunning={setMetroRunning}
+        viewMode={viewMode}
+        onViewMode={setViewMode}
+        lefty={lefty}
+        onLefty={setLefty}
+        stage={stage}
+        onStage={setStage}
+        followEnabled={!autoScroll}
+        onShare={shareUrl}
+        shareStatus={shareStatus}
+        onExportPdf={exportPdf}
       />
 
-      <aside className="tab-aside mt-4 grid gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg-soft)] p-4 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
+      <aside className="tab-aside mt-4 grid gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg-soft)] p-4 sm:grid-cols-2 lg:grid-cols-4 print:hidden stage-hide">
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--fg-muted)]">
             Solo guitar
@@ -303,6 +402,8 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
             <span>
               Chord diagrams
               {shiftLabel ? ` · ${shiftLabel}` : ""}
+              {lefty ? " · lefty" : ""}
+              {" · tap to hear"}
             </span>
             <span className="normal-case tracking-normal font-normal md:hidden">swipe →</span>
           </div>
@@ -312,11 +413,22 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
                 key={chord.symbol}
                 symbol={chord.symbol}
                 position={chord.positions[0]}
+                lefty={lefty}
               />
             ))}
           </div>
         </section>
       )}
+
+      <div className="mt-4 space-y-3 stage-hide print:hidden">
+        <ProgressionBuilder
+          chords={chords}
+          sections={tab.sections.map((s) => s.name)}
+          loopSection={loopSection}
+          onLoopSection={setLoopSection}
+        />
+        <PracticeNotes songId={tab.id} />
+      </div>
 
       <div className="mt-6 w-full min-w-0 space-y-7">
         {sections.map((section) => (
@@ -325,6 +437,10 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         {tab.attribution && (
           <p className="text-xs leading-relaxed text-[var(--fg-muted)]">{tab.attribution}</p>
         )}
+      </div>
+
+      <div className="mt-6 stage-hide print:hidden">
+        <SimilarSongs artist={tab.artist} currentId={tab.id} />
       </div>
 
       <ShortcutsHelp open={helpOpen} onClose={() => setHelpOpen(false)} />

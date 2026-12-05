@@ -7,7 +7,7 @@ type Item = {
   href: string;
   label: string;
   match: (path: string) => boolean;
-  icon: "home" | "search" | "chords" | "saved";
+  icon: "home" | "search" | "tools" | "saved";
 };
 
 const ITEMS: Item[] = [
@@ -24,10 +24,10 @@ const ITEMS: Item[] = [
     icon: "search",
   },
   {
-    href: "/chords/",
-    label: "Chords",
-    match: (p) => p.startsWith("/chords"),
-    icon: "chords",
+    href: "/tools/",
+    label: "Tools",
+    match: (p) => p.startsWith("/tools") || p.startsWith("/editor") || p.startsWith("/chords"),
+    icon: "tools",
   },
   {
     href: "/saved/",
@@ -66,11 +66,11 @@ function NavIcon({ name, active }: { name: Item["icon"]; active: boolean }) {
           <path d="m16.2 16.2 3.3 3.3" />
         </svg>
       );
-    case "chords":
+    case "tools":
       return (
         <svg {...common}>
-          <path d="M6 4v16M10 7v13M14 5v15M18 8v12" />
-          <path d="M5 9h3M9 12h3M13 10h3M17 14h3" opacity={0.55} />
+          <circle cx="12" cy="12" r="3.25" />
+          <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M5.8 5.8l1.6 1.6M16.6 16.6l1.6 1.6M5.8 18.2l1.6-1.6M16.6 7.4l1.6-1.6" />
         </svg>
       );
     case "saved":

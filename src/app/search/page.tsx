@@ -14,6 +14,7 @@ function SearchInner() {
   const searchParams = useSearchParams();
   const q = searchParams.get("q") ?? "";
   const instrument = searchParams.get("instrument") ?? "all";
+  const difficulty = searchParams.get("difficulty") ?? "";
 
   const [results, setResults] = useState<SearchResult[]>([]);
   const [mode, setMode] = useState<"live" | "demo">("demo");
@@ -27,7 +28,11 @@ function SearchInner() {
     if (q.trim()) pushRecentSearch(q);
     searchTabs(q, instrument).then((payload) => {
       if (cancelled) return;
-      setResults(payload.results);
+      let rows = payload.results;
+      if (difficulty === "1") rows = rows.filter((r) => (r.difficulty ?? 99) <= 1);
+      else if (difficulty === "2") rows = rows.filter((r) => (r.difficulty ?? 99) === 2);
+      else if (difficulty === "3") rows = rows.filter((r) => (r.difficulty ?? 0) >= 3);
+      setResults(rows);
       setMode(payload.mode);
       setNotice(payload.notice ?? "Results");
       setFilter(payload.filter);
@@ -36,7 +41,7 @@ function SearchInner() {
     return () => {
       cancelled = true;
     };
-  }, [q, instrument]);
+  }, [q, instrument, difficulty]);
 
   return (
     <div className="shell py-8">
@@ -53,7 +58,7 @@ function SearchInner() {
         <SearchForm initialQuery={q} instrument={filter} showRecent fluid />
       </div>
 
-      <SearchFilters query={q} active={filter} />
+      <SearchFilters query={q} active={filter} difficulty={difficulty} />
 
       {loading ? (
         <p className="rounded-md border border-[var(--border)] bg-[var(--bg-soft)] px-4 py-8 text-center text-[var(--fg-dim)]">

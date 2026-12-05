@@ -4,19 +4,45 @@ import { useEffect, useRef, useState } from "react";
 
 type Props = {
   className?: string;
+  bpm?: number;
+  onBpm?: (bpm: number) => void;
+  running?: boolean;
+  onRunning?: (running: boolean) => void;
+  onBeat?: (beat: number) => void;
 };
 
-export function Metronome({ className = "" }: Props) {
-  const [bpm, setBpm] = useState(100);
-  const [running, setRunning] = useState(false);
+export function Metronome({
+  className = "",
+  bpm: bpmProp,
+  onBpm,
+  running: runningProp,
+  onRunning,
+  onBeat,
+}: Props) {
+  const [bpmLocal, setBpmLocal] = useState(100);
+  const [runningLocal, setRunningLocal] = useState(false);
   const [beat, setBeat] = useState(0);
   const audioRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<number | null>(null);
 
+  const bpm = bpmProp ?? bpmLocal;
+  const running = runningProp ?? runningLocal;
+
+  function setBpm(next: number | ((v: number) => number)) {
+    const value = typeof next === "function" ? next(bpm) : next;
+    const clamped = Math.min(240, Math.max(40, value));
+    if (onBpm) onBpm(clamped);
+    else setBpmLocal(clamped);
+  }
+
+  function setRunning(next: boolean | ((v: boolean) => boolean)) {
+    const value = typeof next === "function" ? next(running) : next;
+    if (onRunning) onRunning(value);
+    else setRunningLocal(value);
+  }
+
   function ctx() {
-    if (!audioRef.current) {
-      audioRef.current = new AudioContext();
-    }
+    if (!audioRef.current) audioRef.current = new AudioContext();
     return audioRef.current;
   }
 
@@ -46,9 +72,11 @@ export function Metronome({ className = "" }: Props) {
     let n = 0;
     click(true);
     setBeat(0);
+    onBeat?.(0);
     timerRef.current = window.setInterval(() => {
       n = (n + 1) % 4;
       setBeat(n);
+      onBeat?.(n);
       click(n === 0);
     }, ms);
     return () => {
@@ -70,7 +98,7 @@ export function Metronome({ className = "" }: Props) {
       <button
         type="button"
         className="tool-btn tool-btn-sm"
-        onClick={() => setBpm((v) => Math.max(40, v - 5))}
+        onClick={() => setBpm((v) => v - 5)}
         aria-label="Slower"
       >
         −5
@@ -81,7 +109,7 @@ export function Metronome({ className = "" }: Props) {
           min={40}
           max={240}
           value={bpm}
-          onChange={(e) => setBpm(Math.min(240, Math.max(40, Number(e.target.value) || 40)))}
+          onChange={(e) => setBpm(Number(e.target.value) || 40)}
           className="w-12 rounded border border-[var(--border)] bg-[var(--bg-raised)] px-1 py-0.5 text-center text-xs"
         />
         BPM
@@ -89,7 +117,7 @@ export function Metronome({ className = "" }: Props) {
       <button
         type="button"
         className="tool-btn tool-btn-sm"
-        onClick={() => setBpm((v) => Math.min(240, v + 5))}
+        onClick={() => setBpm((v) => v + 5)}
         aria-label="Faster"
       >
         +5

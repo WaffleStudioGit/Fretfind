@@ -687,6 +687,29 @@ a {
   }
 }
 
+/* Stage / darkroom — high contrast focus on tab content */
+html.stage-mode,
+html.stage-mode body {
+  background: #050505 !important;
+  background-image: none !important;
+}
+
+html.stage-mode .site-header,
+html.stage-mode .app-footer,
+html.stage-mode .mobile-bottom-nav,
+html.stage-mode .stage-hide {
+  display: none !important;
+}
+
+html.stage-mode .tab-viewer.is-stage {
+  max-width: none;
+  padding-top: 1.25rem;
+}
+
+html.stage-mode .chord-strip {
+  background: rgba(8, 8, 8, 0.94) !important;
+}
+
 @media print {
   html,
   body {
@@ -700,6 +723,7 @@ a {
   .tab-toolbar,
   .mobile-bottom-nav,
   .print\:hidden,
+  .stage-hide,
   footer {
     display: none !important;
   }

@@ -37,6 +37,12 @@ export function SiteNav({ viewerName }: Props) {
           <Link className="nav-link shrink-0" href="/saved/">
             My tabs
           </Link>
+          <Link className="nav-link shrink-0" href="/tools/">
+            Tools
+          </Link>
+          <Link className="nav-link shrink-0" href="/editor/">
+            Editor
+          </Link>
           <Link className="nav-link shrink-0" href="/account/">
             {label ? "Account" : "Sign in"}
           </Link>
