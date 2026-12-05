@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Syne } from "next/font/google";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Providers } from "@/components/Providers";
 import { SiteNav } from "@/components/SiteNav";
 import { ThemeScript } from "@/components/ThemeScript";
@@ -61,8 +62,8 @@ export default function RootLayout({
       >
         <Providers>
           <SiteNav />
-          <main>{children}</main>
-          <footer className="mx-auto mt-16 max-w-6xl border-t border-[var(--border)] px-4 py-8 text-xs text-[var(--fg-dim)] print:hidden">
+          <main className="app-main">{children}</main>
+          <footer className="app-footer mx-auto mt-16 max-w-6xl border-t border-[var(--border)] px-4 py-8 text-xs text-[var(--fg-dim)] print:hidden">
             <p>
               Fretfind — solo guitar practice. Songsterr metadata via PHP proxy;
               tabs authored from open chord fingerings. Optional account sync
@@ -71,6 +72,7 @@ export default function RootLayout({
               shortcuts.
             </p>
           </footer>
+          <MobileBottomNav />
         </Providers>
       </body>
     </html>
