@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { BrandMark } from "./BrandMark";
 import { ThemeSwitcher } from "./ThemeSwitcher";
+import { useAuth } from "./AuthProvider";
 
 type Props = {
   viewerName?: string | null;
@@ -8,6 +11,9 @@ type Props = {
 };
 
 export function SiteNav({ viewerName }: Props) {
+  const { ready, user } = useAuth();
+  const label = viewerName || (ready && user ? user.username : null);
+
   return (
     <header className="site-header sticky top-0 z-40 w-full max-w-full border-b border-[var(--border)] bg-[var(--bg)]/94 backdrop-blur-md print:hidden">
       <div className="mx-auto flex h-11 w-full min-w-0 max-w-6xl items-center gap-2 px-3 sm:h-12 sm:gap-3 sm:px-4">
@@ -24,9 +30,12 @@ export function SiteNav({ viewerName }: Props) {
           <Link className="nav-link shrink-0" href="/saved/">
             My tabs
           </Link>
-          {viewerName ? (
+          <Link className="nav-link shrink-0" href="/account/">
+            {label ? "Account" : "Sign in"}
+          </Link>
+          {label ? (
             <span className="ml-1 hidden shrink-0 rounded border border-[var(--border)] px-2 py-1 text-xs text-[var(--fg-muted)] md:inline">
-              {viewerName}
+              {label}
             </span>
           ) : null}
         </nav>

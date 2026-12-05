@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { isSaved, removeSavedTab, saveTab } from "@/lib/local-saves";
+import { useAuth } from "@/components/AuthProvider";
+import { addSave, checkSaved, deleteSave } from "@/lib/saves";
 
 type Props = {
   songId: string;
@@ -20,23 +21,37 @@ export function SaveTabButton({
   tabType,
   initiallySaved = false,
 }: Props) {
+  const { ready, user } = useAuth();
+  const loggedIn = Boolean(user);
   const [saved, setSaved] = useState(initiallySaved);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setSaved(initiallySaved || isSaved(songId));
-  }, [initiallySaved, songId]);
+    let cancelled = false;
+    async function load() {
+      if (!ready) {
+        setSaved(initiallySaved);
+        return;
+      }
+      const isOn = await checkSaved(songId, loggedIn);
+      if (!cancelled) setSaved(initiallySaved || isOn);
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [initiallySaved, songId, ready, loggedIn]);
 
-  function toggle() {
+  async function toggle() {
     setBusy(true);
     setError(null);
     try {
       if (saved) {
-        removeSavedTab(songId);
+        await deleteSave(songId, loggedIn);
         setSaved(false);
       } else {
-        saveTab({ songId, title, artist, source, tabType });
+        await addSave({ songId, title, artist, source, tabType }, loggedIn);
         setSaved(true);
       }
     } catch {

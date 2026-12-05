@@ -2,22 +2,42 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { listSavedTabs, type SavedTab } from "@/lib/local-saves";
+import { useAuth } from "@/components/AuthProvider";
+import { deleteSave, listSaves, type SavedTab } from "@/lib/saves";
 import {
   clearRecentSearches,
   listRecentSearches,
 } from "@/lib/recent-searches";
 
 export default function SavedPage() {
+  const { ready: authReady, user } = useAuth();
+  const loggedIn = Boolean(user);
   const [rows, setRows] = useState<SavedTab[]>([]);
+  const [mode, setMode] = useState<"cloud" | "local">("local");
   const [recent, setRecent] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setRows(listSavedTabs());
-    setRecent(listRecentSearches());
-    setReady(true);
-  }, []);
+    if (!authReady) return;
+    let cancelled = false;
+    async function load() {
+      const result = await listSaves(loggedIn);
+      if (cancelled) return;
+      setRows(result.rows);
+      setMode(result.mode);
+      setRecent(listRecentSearches());
+      setReady(true);
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, loggedIn]);
+
+  async function remove(songId: string) {
+    await deleteSave(songId, loggedIn);
+    setRows((prev) => prev.filter((row) => row.songId !== songId));
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -25,7 +45,12 @@ export default function SavedPage() {
         My tabs
       </h1>
       <p className="mt-1 text-sm text-[var(--fg-dim)]">
-        Saved tabs and recent searches stay in this browser (localStorage).
+        {mode === "cloud"
+          ? "Favorites sync to your account (MySQL). A local cache stays in this browser too."
+          : "Saved tabs and recent searches stay in this browser (localStorage). Sign in after MySQL is configured to sync across devices."}{" "}
+        <Link href="/account/" className="text-[var(--accent)] hover:underline">
+          Account
+        </Link>
       </p>
 
       {!ready ? (
@@ -78,21 +103,29 @@ export default function SavedPage() {
             ) : (
               <ul className="mt-4 divide-y divide-[var(--border)] overflow-hidden rounded-md border border-[var(--border)] bg-[var(--bg-raised)]">
                 {rows.map((row) => (
-                  <li key={row.songId}>
+                  <li
+                    key={row.songId}
+                    className="flex flex-col gap-2 px-4 py-3 md:flex-row md:items-center md:justify-between"
+                  >
                     <Link
                       href={`/tab/?id=${encodeURIComponent(row.songId)}`}
-                      className="flex flex-col gap-1 px-4 py-3 hover:bg-[var(--bg-soft)] md:flex-row md:items-center md:justify-between"
+                      className="min-w-0 flex-1 hover:opacity-90"
                     >
-                      <span>
-                        <span className="font-medium text-[var(--fg)]">{row.title}</span>
-                        <span className="mt-0.5 block text-sm text-[var(--fg-dim)]">
-                          {row.artist}
-                        </span>
+                      <span className="font-medium text-[var(--fg)]">{row.title}</span>
+                      <span className="mt-0.5 block text-sm text-[var(--fg-dim)]">
+                        {row.artist}
                       </span>
-                      <span className="text-xs uppercase tracking-wide text-[var(--aqua)]">
+                      <span className="mt-1 block text-xs uppercase tracking-wide text-[var(--aqua)]">
                         {row.tabType} · {row.source}
                       </span>
                     </Link>
+                    <button
+                      type="button"
+                      className="tool-btn shrink-0 self-start"
+                      onClick={() => remove(row.songId)}
+                    >
+                      Remove
+                    </button>
                   </li>
                 ))}
               </ul>
