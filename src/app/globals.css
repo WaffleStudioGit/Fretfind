@@ -607,9 +607,13 @@ a {
   bottom: 0;
   z-index: 45;
   border-top: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
   backdrop-filter: blur(12px);
-  padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+  /* Top padding for tap targets; bottom includes iOS home-indicator inset */
+  padding-top: 0.45rem;
+  padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+  padding-bottom: max(0.55rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
 }
 
@@ -617,7 +621,7 @@ a {
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  gap: 0.15rem;
+  gap: 0.2rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -630,16 +634,25 @@ a {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.15rem;
-  min-height: 2.85rem;
-  padding: 0.25rem 0.2rem;
+  gap: 0.2rem;
+  min-height: 3.1rem;
+  padding: 0.3rem 0.15rem 0.35rem;
   border-radius: 0.5rem;
   color: var(--fg-dim);
-  font-size: 0.62rem;
+  font-size: 0.68rem;
+  line-height: 1.15;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
+  white-space: nowrap;
   transition: color 140ms ease, background 140ms ease;
+}
+
+.mobile-bottom-nav-link span {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mobile-bottom-nav-link:hover {
@@ -659,12 +672,13 @@ a {
 }
 
 @media (max-width: 767px) {
+  /* Nav ~3.1rem + paddings ~1rem + home indicator — keep last cards clear */
   .app-main {
-    padding-bottom: 4.75rem;
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
   }
 
   .app-footer {
-    margin-bottom: 4.25rem;
+    margin-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
   }
 }
 

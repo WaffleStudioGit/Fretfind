@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Syne } from "next/font/google";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Providers } from "@/components/Providers";
@@ -25,18 +25,24 @@ const mono = IBM_Plex_Mono({
   weight: ["400", "500"],
 });
 
+export const viewport: Viewport = {
+  themeColor: "#282828",
+  viewportFit: "cover",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   title: "Fretfind — guitar tabs",
   description:
     "Search guitar tabs and chords, view practice tabs with real fret numbers and diagrams, and save favorites.",
   applicationName: "Fretfind",
   manifest: "/manifest.webmanifest",
-  themeColor: "#282828",
   icons: {
     icon: [
       { url: "/icons/favicon-16x16.png", sizes: "16x16", type: "image/png" },
       { url: "/icons/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/brand/fretfind-icon.svg", type: "image/svg+xml" },
+      { url: "/brand/fretfind-ff.svg", type: "image/svg+xml" },
       { url: "/icons/icon-transparent-512.png", sizes: "512x512", type: "image/png" },
     ],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
