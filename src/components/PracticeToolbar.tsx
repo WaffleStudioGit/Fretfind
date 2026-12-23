@@ -9,6 +9,7 @@ import { TuningTones } from "./TuningTones";
 
 export type FontSize = "sm" | "md" | "lg";
 export type ViewMode = "strum" | "fingerstyle" | "all";
+export type SheetMode = "tabs" | "notes";
 
 type Props = {
   semitones: number;
@@ -28,6 +29,8 @@ type Props = {
   onMetroRunning: (running: boolean) => void;
   viewMode: ViewMode;
   onViewMode: (mode: ViewMode) => void;
+  sheetMode: SheetMode;
+  onSheetMode: (mode: SheetMode) => void;
   lefty: boolean;
   onLefty: (next: boolean) => void;
   stage: boolean;
@@ -56,6 +59,8 @@ export function PracticeToolbar({
   onMetroRunning,
   viewMode,
   onViewMode,
+  sheetMode,
+  onSheetMode,
   lefty,
   onLefty,
   stage,
@@ -134,6 +139,25 @@ export function PracticeToolbar({
               onClick={() => onFontSize(size)}
             >
               {size.toUpperCase()}
+            </button>
+          ))}
+        </div>
+
+        <div className="toolbar-group">
+          <span className="toolbar-label">Sheet</span>
+          {(
+            [
+              ["tabs", "Tabs"],
+              ["notes", "Notes"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={`tool-btn tool-btn-sm ${sheetMode === id ? "tool-btn-active" : ""}`}
+              onClick={() => onSheetMode(id)}
+            >
+              {label}
             </button>
           ))}
         </div>

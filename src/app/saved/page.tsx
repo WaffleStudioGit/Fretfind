@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { deleteSave, listSaves, SaveAuthError, type SavedTab } from "@/lib/saves";
 import { SetlistPanel } from "@/components/practice/SetlistPanel";
+import { SongCardArt } from "@/components/SongCardArt";
 import {
   clearRecentSearches,
   listRecentSearches,
@@ -150,25 +151,25 @@ export default function SavedPage() {
                 ) : (
                   <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {rows.map((row) => (
-                      <li
-                        key={row.songId}
-                        className="flex flex-col gap-3 rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-3"
-                      >
+                      <li key={row.songId} className="song-list-card song-list-card-saved">
                         <Link
                           href={`/tab/?id=${encodeURIComponent(row.songId)}`}
-                          className="min-w-0 flex-1 hover:opacity-90"
+                          className="min-w-0 hover:opacity-90"
                         >
-                          <span className="font-medium text-[var(--fg)]">{row.title}</span>
-                          <span className="mt-0.5 block text-sm text-[var(--fg-dim)]">
-                            {row.artist}
-                          </span>
-                          <span className="mt-1 block text-xs uppercase tracking-wide text-[var(--aqua)]">
-                            {row.tabType} · {row.source}
+                          <SongCardArt songId={row.songId} title={row.title} />
+                          <span className="song-list-card-body">
+                            <span className="song-list-card-title">{row.title}</span>
+                            <span className="song-list-card-artist">{row.artist}</span>
+                            <span className="song-list-card-meta">
+                              <span className="song-list-card-types">
+                                {row.tabType} · {row.source}
+                              </span>
+                            </span>
                           </span>
                         </Link>
                         <button
                           type="button"
-                          className="tool-btn shrink-0 self-start"
+                          className="tool-btn mx-3 mb-3 shrink-0 self-start"
                           onClick={() => remove(row.songId)}
                         >
                           Remove

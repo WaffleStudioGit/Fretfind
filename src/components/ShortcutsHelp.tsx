@@ -10,6 +10,7 @@ const ROWS: { keys: string; action: string }[] = [
   { keys: "C", action: "Copy chord progression" },
   { keys: "S", action: "Toggle stage / darkroom" },
   { keys: "L", action: "Toggle lefty diagrams" },
+  { keys: "N", action: "Toggle Tabs / Notes sheet" },
   { keys: "P", action: "Print / PDF view" },
   { keys: "?", action: "Toggle this help" },
 ];

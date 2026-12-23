@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChordDiagram } from "./ChordDiagram";
-import { PracticeToolbar, type FontSize, type ViewMode } from "./PracticeToolbar";
+import { NotesSheet } from "./NotesSheet";
+import { PracticeToolbar, type FontSize, type SheetMode, type ViewMode } from "./PracticeToolbar";
 import { FollowArtistButton } from "./practice/FollowArtistButton";
 import { PracticeNotes } from "./practice/PracticeNotes";
 import { ProgressionBuilder } from "./practice/ProgressionBuilder";
@@ -56,6 +57,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
   const [bpm, setBpm] = useState(100);
   const [metroRunning, setMetroRunning] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("all");
+  const [sheetMode, setSheetMode] = useState<SheetMode>("tabs");
   const [lefty, setLefty] = useState(false);
   const [stage, setStage] = useState(false);
   const [loopSection, setLoopSection] = useState<string | null>(null);
@@ -75,6 +77,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
     if (params.transpose != null) setSemitones(params.transpose);
     if (params.bpm != null) setBpm(params.bpm);
     if (params.view) setViewMode(params.view);
+    if (params.sheet === "notes") setSheetMode("notes");
     if (params.lefty) setLefty(true);
     if (params.stage) setStage(true);
     if (params.loop) setLoopSection(params.loop);
@@ -110,14 +113,9 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
     return next.filter((s) => sectionMatchesView(s.name, viewMode));
   }, [offset, tab.sections, viewMode, loopSection]);
 
-  const overview = useMemo(
-    () => sections.find((s) => s.name.toLowerCase() === "overview") ?? null,
-    [sections],
-  );
-
-  /** One continuous vertical play sheet — no Verse/Chorus card splits. */
+  /** One continuous vertical play sheet — no Verse/Chorus headers or cards. */
   const playLines = useMemo(
-    () => mergeSectionsToPlayLines(sections, { includeOverview: false }),
+    () => mergeSectionsToPlayLines(sections, { includeOverview: true }),
     [sections],
   );
 
@@ -149,6 +147,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
       lefty,
       stage,
       loop: loopSection || undefined,
+      sheet: sheetMode === "notes" ? "notes" : undefined,
     });
     const full = `${window.location.origin}${path}`;
     window.history.replaceState(null, "", path);
@@ -159,7 +158,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
       setShareStatus("Updated URL");
     }
     window.setTimeout(() => setShareStatus(null), 1600);
-  }, [capo, semitones, bpm, viewMode, lefty, stage, loopSection]);
+  }, [capo, semitones, bpm, viewMode, lefty, stage, loopSection, sheetMode]);
 
   const exportPdf = useCallback(() => {
     window.print();
@@ -213,6 +212,9 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
       } else if (e.key === "s" || e.key === "S") {
         e.preventDefault();
         setStage((v) => !v);
+      } else if (e.key === "n" || e.key === "N") {
+        e.preventDefault();
+        setSheetMode((v) => (v === "notes" ? "tabs" : "notes"));
       } else if (e.key === "l" || e.key === "L") {
         e.preventDefault();
         setLefty((v) => !v);
@@ -306,6 +308,8 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         onMetroRunning={setMetroRunning}
         viewMode={viewMode}
         onViewMode={setViewMode}
+        sheetMode={sheetMode}
+        onSheetMode={setSheetMode}
         lefty={lefty}
         onLefty={setLefty}
         stage={stage}
@@ -388,38 +392,39 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
       </div>
 
       <div className="mt-6 w-full min-w-0 space-y-4">
-        {overview && (
-          <div className="tab-overview min-w-0 rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-3.5 py-3.5 sm:px-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--fg-muted)]">
-              Overview
-            </p>
-            <div className="mt-2 space-y-1 break-words font-[family-name:var(--font-mono)] text-sm text-[var(--fg-muted)]">
-              {overview.lines.map((line, i) => {
-                const empty = !line.trim();
-                const isLabel = /^(Solo guitar|Tuning|Difficulty|Key chords)/i.test(line);
-                return (
-                  <p
-                    key={`overview-${i}`}
-                    className={
-                      empty
-                        ? "h-2"
-                        : isLabel
-                          ? "font-semibold text-[var(--fg)]"
-                          : "whitespace-pre-wrap break-words"
-                    }
-                  >
-                    {line}
-                  </p>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         {playLines.length > 0 && (
-          <section className="tab-section tab-section-play min-w-0" aria-label="Tab">
+          <section className="tab-section tab-section-play min-w-0" aria-label={sheetMode === "notes" ? "Notes" : "Tab"}>
+            <div className="mb-2 flex flex-wrap items-center gap-2 print:hidden">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--fg-muted)]">
+                Sheet
+              </span>
+              {(
+                [
+                  ["tabs", "Tabs"],
+                  ["notes", "Notes"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`tool-btn tool-btn-sm ${sheetMode === id ? "tool-btn-active" : ""}`}
+                  onClick={() => setSheetMode(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
             <div className="tab-sheet-frame min-w-0 overflow-x-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-deep)]">
-              <TabStaff lines={playLines} fontSize={fontSize} />
+              {sheetMode === "notes" ? (
+                <NotesSheet
+                  lines={playLines}
+                  fontSize={fontSize}
+                  tuning={solo?.tuning}
+                  offset={offset}
+                />
+              ) : (
+                <TabStaff lines={playLines} fontSize={fontSize} />
+              )}
             </div>
           </section>
         )}

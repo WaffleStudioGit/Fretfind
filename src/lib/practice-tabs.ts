@@ -257,6 +257,33 @@ export function inferPracticeStyle(title: string, artist: string): PracticeStyle
   return "default";
 }
 
+/** Repeat a chord loop as one continuous strum/riff tab with lyric lines. */
+export function buildFormTabSection(
+  name: string,
+  chords: string[],
+  options?: { lyrics?: string[]; hitsPerChord?: number; style?: "strum" | "power" },
+): SheetSection {
+  const loop = chords.length ? chords : ["G"];
+  const hits = options?.hitsPerChord ?? 4;
+  const cols: FretCol[] = [];
+  for (const sym of loop) {
+    const shape =
+      options?.style === "power" ? powerCol(sym) : chordCol(sym) ?? restCol();
+    for (let i = 0; i < hits; i += 1) {
+      cols.push(i % 2 === 1 ? restCol() : shape);
+    }
+  }
+  const width = cellWidth(cols);
+  const nameLine = chordNameRow(loop, hits, width);
+  const lines: string[] = [];
+  if (options?.lyrics?.length) {
+    for (const lyric of options.lyrics) lines.push(lyric);
+    lines.push("");
+  }
+  lines.push(nameLine, ...renderTabBlock(cols, { barEvery: hits }));
+  return { name, lines };
+}
+
 export function buildPracticeSections(
   title: string,
   artist: string,
@@ -267,6 +294,9 @@ export function buildPracticeSections(
 ): SheetSection[] {
   const style = inferPracticeStyle(title, artist);
   const focus = chords.slice(0, 5);
+  const verse = focus.slice(0, 4);
+  const chorus = [...focus.slice(1), focus[0] ?? "G"].slice(0, 4);
+  const bridge = [...focus].reverse().slice(0, 4);
   const meta: SheetSection = {
     name: "Overview",
     lines: [
@@ -275,13 +305,20 @@ export function buildPracticeSections(
       difficulty != null ? `Difficulty (Songsterr metadata): ${difficulty}` : "",
       `Key chords: ${focus.join(" · ")}`,
       "",
-      "One combined solo guitar part — chord shapes plus strum/riff exercises.",
+      "Full-song solo guitar form — verse, chorus, and bridge in one play sheet.",
       "Authored by FretFind from public song metadata and open chord fingerings —",
       "not scraped from Ultimate Guitar or Songsterr notation, and not a multi-track lead split.",
     ].filter(Boolean),
   };
 
-  const sections: SheetSection[] = [meta, buildChordShapeSection(focus)];
+  const partStyle = style === "metal" ? "power" : "strum";
+  const sections: SheetSection[] = [
+    meta,
+    buildFormTabSection("Verse", verse, { style: partStyle, hitsPerChord: 4 }),
+    buildFormTabSection("Chorus", chorus, { style: partStyle, hitsPerChord: 4 }),
+    buildFormTabSection("Bridge", bridge, { style: partStyle, hitsPerChord: 4 }),
+    buildChordShapeSection(focus),
+  ];
 
   if (style === "metal") {
     sections.push(buildMetalIntroPractice(focus), buildPowerRiffSection(focus));
