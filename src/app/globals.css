@@ -407,6 +407,185 @@ a {
   border: 0;
 }
 
+.song-list-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  background: var(--bg-raised);
+  transition: border-color 140ms ease;
+}
+
+.song-list-card:hover {
+  border-color: var(--accent);
+}
+
+.song-list-card-saved {
+  gap: 0;
+}
+
+.song-card-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 220 / 92;
+  height: auto;
+  background: var(--bg-deep);
+  border-bottom: 1px solid var(--border);
+}
+
+.song-list-card.is-compact .song-card-art {
+  aspect-ratio: 220 / 92;
+}
+
+.song-card-art svg {
+  display: block;
+}
+
+.song-card-art-bg {
+  fill: var(--bg-deep);
+}
+
+.song-card-art-label {
+  fill: var(--yellow);
+  font-size: 6.5px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 700;
+}
+
+.song-card-art-string,
+.song-card-art-nstring {
+  stroke: var(--fg-dim);
+  stroke-width: 0.7;
+  opacity: 0.7;
+}
+
+.song-card-art-bar,
+.song-card-art-fretwire {
+  stroke: var(--aqua);
+  stroke-width: 0.8;
+  opacity: 0.85;
+}
+
+.song-card-art-fret {
+  fill: var(--accent-hot);
+  font-size: 6.4px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 700;
+}
+
+.song-card-art-mute {
+  fill: var(--red);
+  font-size: 6.4px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 700;
+}
+
+.song-card-art-neck {
+  fill: var(--bg-raised);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.song-card-art-nut {
+  fill: var(--fg-muted);
+}
+
+.song-card-art-dot {
+  fill: var(--accent);
+}
+
+.song-list-card-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.75rem 0.9rem 0.9rem;
+}
+
+.song-list-card-title {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.song-list-card-sample {
+  margin-left: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--yellow);
+}
+
+.song-list-card-artist {
+  margin-top: 0.2rem;
+  font-size: 0.875rem;
+  color: var(--fg-dim);
+}
+
+.song-list-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  margin-top: 0.65rem;
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+}
+
+.song-list-card-types {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--aqua);
+}
+
+.notes-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.notes-system {
+  min-width: 0;
+}
+
+.notes-lyric {
+  margin: 0 0 0.35rem;
+  color: var(--fg);
+  font-size: 0.95em;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notes-token-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.28rem 0.45rem;
+  min-width: 0;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.02em;
+  line-height: 1.7;
+}
+
+.notes-name {
+  color: var(--accent-hot);
+  font-weight: 700;
+}
+
+.notes-bar {
+  color: var(--aqua);
+  font-weight: 600;
+}
+
+.notes-rest {
+  color: var(--fg-dim);
+  opacity: 0.7;
+}
+
 .tab-section {
   animation: rise-in 500ms ease both;
   min-width: 0;
@@ -851,6 +1030,12 @@ html.stage-mode .chord-strip {
     box-shadow: none !important;
     border-color: #bbb !important;
     background: #fff !important;
+    break-inside: avoid;
+  }
+
+  .song-card-art,
+  .notes-name,
+  .notes-bar {
     break-inside: avoid;
   }
 

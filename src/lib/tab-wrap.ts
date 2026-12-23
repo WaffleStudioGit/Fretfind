@@ -43,16 +43,12 @@ export type StaffBlock = {
   trail: string[];
 };
 
-function isInlineMarker(line: string): boolean {
-  return /^— .+ —$/.test(line.trim());
-}
-
 /**
  * Partition a flat line list into successive staff blocks so multi-section
  * songs (and concatenated play sheets) wrap each system independently.
  *
- * Section markers (`— Chorus —`) and following cues attach to the *next*
- * staff block as lead — not the previous block's trail.
+ * Lyrics and chord cues that sit between staff systems attach to the *next*
+ * staff block as lead so a continuous sheet stays readable.
  */
 export function partitionStaffBlocks(lines: string[]): StaffBlock[] {
   const blocks: StaffBlock[] = [];
@@ -85,35 +81,17 @@ export function partitionStaffBlocks(lines: string[]): StaffBlock[] {
     pending = [];
     const cues = takeCues(lead);
 
-    // Peek ahead: prose stays as trail until a section marker (belongs to next block)
-    const trail: string[] = [];
+    // Collect prose after this staff. If another staff follows, lyrics/cues
+    // belong to the next block; otherwise they stay as this block's trail.
+    const after: string[] = [];
     while (i < lines.length && !isStaffLine(lines[i]!.trim())) {
       const peek = lines[i]!;
-      if (!peek.trim()) {
-        i += 1;
-        continue;
-      }
-      if (isInlineMarker(peek)) {
-        // Marker starts the next block's lead
-        break;
-      }
-      // Chord cues for the next staff also belong with the next block
-      let j = i;
-      const lookahead: string[] = [];
-      while (j < lines.length && !isStaffLine(lines[j]!.trim())) {
-        if (lines[j]!.trim()) lookahead.push(lines[j]!);
-        j += 1;
-      }
-      const nextIsStaff = j < lines.length && isStaffLine(lines[j]!.trim());
-      const onlyCuesAndMarkers =
-        nextIsStaff &&
-        lookahead.every((l) => isInlineMarker(l) || isChordCueLine(l));
-      if (onlyCuesAndMarkers || (nextIsStaff && isChordCueLine(peek))) {
-        break;
-      }
-      trail.push(peek);
+      if (peek.trim()) after.push(peek);
       i += 1;
     }
+    const nextIsStaff = i < lines.length && isStaffLine(lines[i]!.trim());
+    const trail = nextIsStaff ? [] : after;
+    if (nextIsStaff) pending.push(...after);
 
     blocks.push({
       lead: lead.filter((l) => l.trim()),
@@ -257,12 +235,11 @@ export function mergeSectionsToPlayLines(
     if (!includeOverview && name.toLowerCase() === "overview") continue;
     if (!section.lines.some((l) => l.trim())) continue;
 
-    if (out.length > 0) out.push("");
-    // Lightweight inline marker — not a separate UI section card
-    if (name && name.toLowerCase() !== "tab" && name.toLowerCase() !== "overview") {
-      out.push(`— ${name} —`);
+    if (out.length > 0) {
+      out.push("");
     }
     for (const line of section.lines) {
+      if (/^— .+ —$/.test(line.trim())) continue;
       out.push(line);
     }
   }

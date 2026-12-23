@@ -1,3 +1,4 @@
+import { buildFormTabSection } from "./practice-tabs";
 import type { SearchResult, TabDetail } from "./types";
 
 /** Original FretFind practice sheets — not scraped; used as local demo/fallback. */
@@ -32,17 +33,37 @@ const DEMO: TabDetail[] = [
           "I once was lost, but now am found",
           "        Em     D      G",
           "Was blind, but now I see",
+          "",
+          "e|------3----0---------|------2----0---------|------3----0---------|",
+          "B|----0---0----1-------|----3---3----1-------|----0---0----1-------|",
+          "G|--0-----------0------|--2-----------2------|--0-----------0------|",
+          "D|---------------------|---------------------|---------------------|",
+          "A|---------------------|---------------------|---------------------|",
+          "E|---------------------|---------------------|---------------------|",
         ],
       },
+      buildFormTabSection("Chorus", ["G", "C", "G", "D", "G", "Em", "D", "G"], {
+        lyrics: [
+          "Amazing grace, how sweet the sound",
+          "That saved a wretch like me",
+        ],
+      }),
       {
         name: "Melody tab",
         lines: [
-          "e|------3----0---------|------2----0---------|",
-          "B|----0---0----1-------|----3---3----1-------|",
-          "G|--0-----------0------|--2-----------2------|",
-          "D|---------------------|---------------------|",
-          "A|---------------------|---------------------|",
-          "E|---------------------|---------------------|",
+          "e|------3----0---------|------2----0---------|------3----0---------|",
+          "B|----0---0----1-------|----3---3----1-------|----0---0----1-------|",
+          "G|--0-----------0------|--2-----------2------|--0-----------0------|",
+          "D|---------------------|---------------------|---------------------|",
+          "A|---------------------|---------------------|---------------------|",
+          "E|---------------------|---------------------|---------------------|",
+          "",
+          "e|------2----0---------|------3----0---------|------2----3----0----|",
+          "B|----3---3----1-------|----0---0----1-------|----3---3----0-------|",
+          "G|--2-----------2------|--0-----------0------|--2-----------0------|",
+          "D|---------------------|---------------------|---------------------|",
+          "A|---------------------|---------------------|---------------------|",
+          "E|---------------------|---------------------|---------------------|",
         ],
       },
       {
@@ -93,6 +114,9 @@ const DEMO: TabDetail[] = [
           "She once was a true love of mine",
         ],
       },
+      buildFormTabSection("Verse tab", ["Am", "G", "Am", "C", "Am", "Em", "Am"], {
+        lyrics: ["Are you going to Scarborough Fair?"],
+      }),
       {
         name: "Fingerstyle pattern",
         lines: [
@@ -103,8 +127,19 @@ const DEMO: TabDetail[] = [
           "D|-2-----------0-----------2-----------|",
           "A|-0-----------------------0-----------|",
           "E|-------------3-----------------------|",
+          "",
+          "   C           F           Am          G           Am",
+          "e|-------0-----------1-----------0-----------3-----------0-----|",
+          "B|-----1---1-------1---1-------1---1-------0---0-------1---1---|",
+          "G|---0-------0---2-------2---2-------2---0-------0---2-------2-|",
+          "D|-2-----------3-----------2-----------0-----------2-----------|",
+          "A|-3-----------3-----------0-----------------------0-----------|",
+          "E|-----------------1-------------------3-----------------------|",
         ],
       },
+      buildFormTabSection("Refrain", ["Am", "G", "C", "F", "Am", "G", "Am"], {
+        lyrics: ["She once was a true love of mine"],
+      }),
     ],
     sample: true,
     attribution: "Original FretFind practice arrangement of a traditional ballad.",
@@ -158,6 +193,9 @@ const DEMO: TabDetail[] = [
           "E|--------------3-0-0-0-|",
         ],
       },
+      buildFormTabSection("Chorus 12-bar", ["A7", "A7", "D7", "A7", "E7", "D7", "A7", "E7"], {
+        style: "strum",
+      }),
     ],
     sample: true,
     attribution: "Original FretFind blues practice worksheet.",
@@ -203,6 +241,8 @@ const DEMO: TabDetail[] = [
           "E|-3-----------0-----------x-----------x---|",
         ],
       },
+      buildFormTabSection("Verse", ["G", "Em", "C", "D", "G", "Em", "C", "D"]),
+      buildFormTabSection("Chorus", ["C", "D", "G", "Em", "C", "D", "G", "G"]),
     ],
     sample: true,
     attribution: "Original FretFind beginner practice sheet.",
@@ -250,6 +290,7 @@ const DEMO: TabDetail[] = [
           "E|---------------|--------------|",
         ],
       },
+      buildFormTabSection("Chorus", ["C", "G", "Am", "F", "C", "G", "C", "C"]),
     ],
     sample: true,
     attribution: "Original FretFind melody tab of a public-domain theme.",
@@ -296,6 +337,9 @@ const DEMO: TabDetail[] = [
           "E|-----------------|-----------------|",
         ],
       },
+      buildFormTabSection("Chorus", ["Em", "G", "D", "C", "Em", "G", "D", "C"], {
+        style: "power",
+      }),
     ],
     sample: true,
     attribution: "Original FretFind metal-rhythm practice worksheet.",
@@ -411,6 +455,8 @@ const DEMO: TabDetail[] = [
           "Mute lightly on the & of 2 for a campfire bounce.",
         ],
       },
+      buildFormTabSection("Verse", ["G", "D", "Em", "C", "G", "D", "Em", "C"]),
+      buildFormTabSection("Chorus", ["C", "G", "D", "Em", "C", "G", "D", "G"]),
     ],
     sample: true,
     attribution:

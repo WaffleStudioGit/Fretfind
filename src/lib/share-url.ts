@@ -8,6 +8,7 @@ export type PracticeShareState = {
   lefty?: boolean;
   stage?: boolean;
   loop?: string;
+  sheet?: "notes";
 };
 
 export function readPracticeParams(sp: URLSearchParams): PracticeShareState {
@@ -23,6 +24,7 @@ export function readPracticeParams(sp: URLSearchParams): PracticeShareState {
     lefty: sp.get("lefty") === "1",
     stage: sp.get("stage") === "1",
     loop: sp.get("loop") || undefined,
+    sheet: sp.get("sheet") === "notes" ? "notes" : undefined,
   };
 }
 
@@ -42,5 +44,7 @@ export function buildShareUrl(base: string, state: PracticeShareState): string {
   else url.searchParams.delete("stage");
   if (state.loop) url.searchParams.set("loop", state.loop);
   else url.searchParams.delete("loop");
+  if (state.sheet === "notes") url.searchParams.set("sheet", "notes");
+  else url.searchParams.delete("sheet");
   return url.pathname + url.search;
 }

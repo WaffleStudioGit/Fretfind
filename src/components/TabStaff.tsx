@@ -139,18 +139,13 @@ function VerticalStaff({
           <div key={`block-${blockIdx}`} className="tab-block">
             {block.lead.length > 0 && (
               <div className="tab-lead">
-                {block.lead.map((l, i) => (
-                  <p
-                    key={`lead-${blockIdx}-${i}`}
-                    className={
-                      /^— .+ —$/.test(l.trim())
-                        ? "tab-inline-marker"
-                        : "tab-lead-line"
-                    }
-                  >
-                    {l}
-                  </p>
-                ))}
+                {block.lead
+                  .filter((l) => !/^— .+ —$/.test(l.trim()))
+                  .map((l, i) => (
+                    <p key={`lead-${blockIdx}-${i}`} className="tab-lead-line">
+                      {l}
+                    </p>
+                  ))}
               </div>
             )}
 
@@ -194,18 +189,13 @@ function VerticalStaff({
 
             {block.trail.length > 0 && (
               <div className="tab-trail">
-                {block.trail.map((l, i) => (
-                  <p
-                    key={`trail-${blockIdx}-${i}`}
-                    className={
-                      /^— .+ —$/.test(l.trim())
-                        ? "tab-inline-marker"
-                        : "tab-trail-line"
-                    }
-                  >
-                    {l}
-                  </p>
-                ))}
+                {block.trail
+                  .filter((l) => !/^— .+ —$/.test(l.trim()))
+                  .map((l, i) => (
+                    <p key={`trail-${blockIdx}-${i}`} className="tab-trail-line">
+                      {l}
+                    </p>
+                  ))}
               </div>
             )}
           </div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
 import { SearchForm } from "@/components/SearchForm";
+import { SongListCard } from "@/components/SongListCard";
 import { listDemoResults } from "@/lib/demo-tabs";
 
 export default function HomePage() {
@@ -57,13 +58,14 @@ export default function HomePage() {
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {featured.map((item) => (
             <li key={item.id} className="min-w-0">
-              <Link
+              <SongListCard
                 href={`/tab/?id=${encodeURIComponent(item.id)}`}
-                className="block h-full rounded-md border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-4 transition hover:border-[var(--accent)]"
-              >
-                <div className="font-medium text-[var(--fg)]">{item.title}</div>
-                <div className="mt-1 text-sm text-[var(--fg-dim)]">{item.artist}</div>
-              </Link>
+                songId={item.id}
+                title={item.title}
+                artist={item.artist}
+                sample={item.sample}
+                compact
+              />
             </li>
           ))}
         </ul>
