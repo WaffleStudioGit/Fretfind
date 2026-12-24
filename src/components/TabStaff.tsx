@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FontSize } from "./PracticeToolbar";
+import { parseDrawnStaff } from "@/lib/tab-draw";
 import {
   estimateMonoColumns,
   isStaffLine,
-  measureMonoColumns,
   partitionStaffBlocks,
   wrapStaffSystems,
 } from "@/lib/tab-wrap";
@@ -21,59 +21,6 @@ const FONT_PX: Record<FontSize, number> = {
   md: 14,
   lg: 16,
 };
-
-function renderStaffChars(line: string) {
-  const parts: ReactNode[] = [];
-  let i = 0;
-  while (i < line.length) {
-    const ch = line[i];
-    if (ch >= "0" && ch <= "9") {
-      let j = i + 1;
-      while (j < line.length && line[j] >= "0" && line[j] <= "9") j += 1;
-      const num = line.slice(i, j);
-      parts.push(
-        <span key={`${i}-n`} className="tab-fret">
-          {num}
-        </span>,
-      );
-      i = j;
-      continue;
-    }
-    if (ch === "|") {
-      parts.push(
-        <span key={`${i}-b`} className="tab-bar">
-          |
-        </span>,
-      );
-    } else if (ch === "-" || ch === "–") {
-      parts.push(
-        <span key={`${i}-d`} className="tab-dash">
-          -
-        </span>,
-      );
-    } else if (ch === "x" || ch === "X") {
-      parts.push(
-        <span key={`${i}-x`} className="tab-mute">
-          x
-        </span>,
-      );
-    } else if ("eBGDAE".includes(ch) && i === 0) {
-      parts.push(
-        <span key={`${i}-l`} className="tab-string">
-          {ch}
-        </span>,
-      );
-    } else {
-      parts.push(
-        <span key={`${i}-c`} className="tab-char">
-          {ch}
-        </span>,
-      );
-    }
-    i += 1;
-  }
-  return parts;
-}
 
 type Props = {
   /** Flat continuous line list (may contain many staff systems + markers). */
@@ -94,6 +41,90 @@ export function TabStaff({ lines, fontSize }: Props) {
   return <VerticalStaff lines={lines} fontSize={fontSize} />;
 }
 
+function measureDrawnTabColumns(container: HTMLElement, fontSizePx: number): number {
+  const cs = getComputedStyle(container);
+  const padX =
+    (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+  const width = container.clientWidth - padX;
+  if (width <= 0) return estimateMonoColumns(320, fontSizePx, 0);
+
+  const probe = document.createElement("span");
+  probe.setAttribute("aria-hidden", "true");
+  probe.style.cssText =
+    "position:absolute;visibility:hidden;white-space:pre;pointer-events:none;left:0;top:0;font-family:var(--font-mono),ui-monospace,monospace;";
+  probe.style.fontSize = `${fontSizePx}px`;
+  probe.textContent = "0123456789ABCDEFGHIJ";
+  container.appendChild(probe);
+  const probeWidth = probe.getBoundingClientRect().width;
+  container.removeChild(probe);
+
+  const charW = probeWidth > 0 ? probeWidth / 20 : fontSizePx * 0.62;
+  // Label + nut + a little slack so six-string systems stay inside the sheet.
+  return Math.max(12, Math.floor((width - charW * 3.2) / charW));
+}
+
+function RealTabSystem({ staff, cues }: { staff: string[]; cues: string[] }) {
+  const drawn = parseDrawnStaff(staff);
+  if (!drawn) {
+    return (
+      <pre className="tab-pre tab-pre-staff m-0 font-[family-name:var(--font-mono)] text-[var(--fg)]">
+        {staff.join("\n")}
+      </pre>
+    );
+  }
+
+  const widthCh = Math.max(drawn.cols, 8);
+
+  return (
+    <div className="real-tab" role="img" aria-label="Guitar tablature">
+      {cues.length > 0 && (
+        <div
+          className="real-tab-cues font-[family-name:var(--font-mono)]"
+          style={{ width: `calc(1.6ch + ${widthCh}ch)` }}
+        >
+          {cues.map((cue, i) => (
+            <div key={`cue-${i}`} className="real-tab-cue">
+              {cue}
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="real-tab-staff font-[family-name:var(--font-mono)]">
+        {drawn.labels.slice(0, drawn.marks.length).map((label, stringIdx) => (
+          <div key={`str-${stringIdx}`} className="real-tab-row">
+            <span className="real-tab-label">{label}</span>
+            <span className="real-tab-nut" aria-hidden="true">
+              |
+            </span>
+            <div className="real-tab-line" style={{ width: `${widthCh}ch` }}>
+              {drawn.bars.map((bar) => (
+                <span
+                  key={`bar-${stringIdx}-${bar}`}
+                  className="real-tab-bar"
+                  style={{ left: `${bar}ch` }}
+                  aria-hidden="true"
+                />
+              ))}
+              {drawn.marks[stringIdx]?.map((mark, i) => (
+                <span
+                  key={`fret-${stringIdx}-${i}`}
+                  className={`real-tab-fret ${mark.text === "x" ? "is-mute" : ""}`}
+                  style={{
+                    left: `${mark.col}ch`,
+                    width: `${mark.width}ch`,
+                  }}
+                >
+                  {mark.text}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function VerticalStaff({
   lines,
   fontSize,
@@ -103,7 +134,7 @@ function VerticalStaff({
 }) {
   const measureRef = useRef<HTMLDivElement>(null);
   const [cols, setCols] = useState(() =>
-    estimateMonoColumns(320, FONT_PX[fontSize], 0.04),
+    estimateMonoColumns(320, FONT_PX[fontSize], 0),
   );
 
   useEffect(() => {
@@ -111,7 +142,7 @@ function VerticalStaff({
     if (!el) return;
 
     const update = () => {
-      setCols(measureMonoColumns(el, FONT_PX[fontSize]));
+      setCols(measureDrawnTabColumns(el, FONT_PX[fontSize]));
     };
     update();
 
@@ -130,7 +161,7 @@ function VerticalStaff({
       {blocks.map((block, blockIdx) => {
         const systems =
           block.staff.length >= 4
-            ? wrapStaffSystems(block.staff, block.cues, cols)
+            ? wrapStaffSystems(block.staff, block.cues, cols + 2)
             : block.staff.length > 0
               ? [{ cues: block.cues, staff: block.staff }]
               : [];
@@ -151,32 +182,30 @@ function VerticalStaff({
 
             {systems.map((system, sysIdx) => (
               <div key={`sys-${blockIdx}-${sysIdx}`} className="tab-system">
-                {system.cues.length > 0 && (
-                  <div className="tab-cues tab-cues-inline font-[family-name:var(--font-mono)] text-xs font-semibold tracking-wide text-[var(--yellow)] md:text-sm">
-                    {system.cues.map((l, i) => (
-                      <div
-                        key={`${blockIdx}-${sysIdx}-cue-${i}`}
-                        className="tab-cue-line"
-                      >
-                        {l}
+                {system.staff.length >= 4 ? (
+                  <RealTabSystem staff={system.staff} cues={system.cues} />
+                ) : (
+                  <>
+                    {system.cues.length > 0 && (
+                      <div className="tab-cues tab-cues-inline font-[family-name:var(--font-mono)] text-xs font-semibold tracking-wide text-[var(--yellow)] md:text-sm">
+                        {system.cues.map((l, i) => (
+                          <div
+                            key={`${blockIdx}-${sysIdx}-cue-${i}`}
+                            className="tab-cue-line"
+                          >
+                            {l}
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
+                    )}
+                    <pre className="tab-pre tab-pre-staff m-0 font-[family-name:var(--font-mono)] tracking-[0.04em] text-[var(--fg)]">
+                      {system.staff.join("\n")}
+                    </pre>
+                  </>
                 )}
-                <pre className="tab-pre tab-pre-staff m-0 font-[family-name:var(--font-mono)] tracking-[0.04em] text-[var(--fg)]">
-                  {system.staff.map((line, idx) => (
-                    <div
-                      key={`${blockIdx}-${sysIdx}-${idx}-${line.slice(0, 8)}`}
-                      className="tab-staff-line"
-                    >
-                      {renderStaffChars(line)}
-                    </div>
-                  ))}
-                </pre>
               </div>
             ))}
 
-            {/* Cues with no staff (shouldn't happen) */}
             {systems.length === 0 && block.cues.length > 0 && (
               <div className="tab-cues tab-cues-inline font-[family-name:var(--font-mono)] text-xs text-[var(--yellow)]">
                 {block.cues.map((l, i) => (

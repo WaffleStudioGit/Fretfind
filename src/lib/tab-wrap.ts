@@ -147,6 +147,21 @@ export function wrapStaffSystems(
     return { pad: raw.slice(0, labelPad), body: raw.slice(labelPad) };
   });
 
+  const cueSlice = (body: string, start: number, end: number) => {
+    const tokens = [...body.matchAll(/\S+/g)];
+    let out = "";
+    for (const token of tokens) {
+      const at = token.index ?? 0;
+      const text = token[0];
+      const overlaps = at < end && at + text.length > start;
+      if (!overlaps) continue;
+      const pos = Math.max(0, at - start);
+      if (out.length < pos) out = out.padEnd(pos, " ");
+      out += text;
+    }
+    return out;
+  };
+
   const sample = bodies.reduce(
     (best, b) => (b.body.length > best.length ? b.body : best),
     "",
@@ -166,7 +181,7 @@ export function wrapStaffSystems(
 
     const cues = cueBodies
       .map(({ body }) => {
-        const chunk = body.slice(cursor, sliceEnd);
+        const chunk = cueSlice(body, cursor, sliceEnd);
         if (!chunk.trim()) return "";
         return `${" ".repeat(labelPad)}${chunk}`.trimEnd();
       })

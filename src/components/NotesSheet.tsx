@@ -97,6 +97,9 @@ export function NotesSheet({ lines, fontSize, tuning, offset = 0 }: Props) {
                 {line.trim()}
               </p>
             ))}
+            {system.chords.length > 0 && system.lyrics.length === 0 && (
+              <p className="notes-chords">{system.chords.join("  ")}</p>
+            )}
             {rows.map((row, rIdx) => (
               <TokenRow key={`row-${idx}-${rIdx}`} tokens={row} />
             ))}

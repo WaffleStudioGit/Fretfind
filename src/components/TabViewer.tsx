@@ -358,8 +358,40 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         )}
       </aside>
 
+      {playLines.length > 0 && (
+        <div className="sheet-mode-bar print:hidden" role="tablist" aria-label="Sheet view">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={sheetMode === "tabs"}
+            className={`sheet-mode-btn ${sheetMode === "tabs" ? "is-active" : ""}`}
+            onClick={() => {
+              setSheetMode("tabs");
+              document.querySelector(".tab-section-play")?.scrollIntoView({ block: "start" });
+            }}
+          >
+            Tabs
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={sheetMode === "notes"}
+            className={`sheet-mode-btn ${sheetMode === "notes" ? "is-active" : ""}`}
+            onClick={() => {
+              setSheetMode("notes");
+              document.querySelector(".tab-section-play")?.scrollIntoView({ block: "start" });
+            }}
+          >
+            Notes
+          </button>
+          <p className="sheet-mode-hint">
+            {sheetMode === "notes" ? "Note names and lyrics" : "Six-string tablature"}
+          </p>
+        </div>
+      )}
+
       {voicings.length > 0 && (
-        <section className="chord-strip sticky z-30 mt-4 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-3 sm:px-3">
+        <section className="chord-strip mt-4 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-3 sm:px-3">
           <div className="mb-2 flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--fg-muted)] sm:text-xs">
             <span>
               Chord diagrams
@@ -394,26 +426,6 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
       <div className="mt-6 w-full min-w-0 space-y-4">
         {playLines.length > 0 && (
           <section className="tab-section tab-section-play min-w-0" aria-label={sheetMode === "notes" ? "Notes" : "Tab"}>
-            <div className="mb-2 flex flex-wrap items-center gap-2 print:hidden">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--fg-muted)]">
-                Sheet
-              </span>
-              {(
-                [
-                  ["tabs", "Tabs"],
-                  ["notes", "Notes"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`tool-btn tool-btn-sm ${sheetMode === id ? "tool-btn-active" : ""}`}
-                  onClick={() => setSheetMode(id)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
             <div className="tab-sheet-frame min-w-0 overflow-x-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-deep)]">
               {sheetMode === "notes" ? (
                 <NotesSheet
