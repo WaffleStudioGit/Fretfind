@@ -1,5 +1,5 @@
 /* FretFind offline cache — demos + shell assets */
-const CACHE = "fretfind-v7-header-lower";
+const CACHE = "fretfind-v8-header-sharp-theme";
 const PRECACHE = [
   "/",
   "/search/",

@@ -16,9 +16,27 @@ const MARK = {
 } as const;
 
 const WORD = {
-  sm: { height: 26, className: "brand-wordmark-img h-[1.55rem] w-auto sm:h-7" },
-  lg: { height: 40, className: "brand-wordmark-img h-10 w-auto" },
-  hero: { height: 72, className: "brand-wordmark-img h-12 w-auto md:h-[4.25rem]" },
+  sm: {
+    width: 96,
+    height: 28,
+    className: "brand-wordmark-img h-7 w-auto",
+    dark: "/brand/fretfind-logo-header.png",
+    light: "/brand/fretfind-logo-light-header.png",
+  },
+  lg: {
+    width: 137,
+    height: 40,
+    className: "brand-wordmark-img h-10 w-auto",
+    dark: "/brand/fretfind-logo.png",
+    light: "/brand/fretfind-logo-light.png",
+  },
+  hero: {
+    width: 232,
+    height: 68,
+    className: "brand-wordmark-img h-12 w-auto md:h-[4.25rem]",
+    dark: "/brand/fretfind-logo.png",
+    light: "/brand/fretfind-logo-light.png",
+  },
 } as const;
 
 export function BrandMark({
@@ -44,18 +62,28 @@ export function BrandMark({
           width={mark.px}
           height={mark.px}
           priority={size === "hero" || size === "sm"}
-          className={`${mark.className} shrink-0 object-contain ${size === "sm" ? "" : "rounded-md"}`}
+          className={`${mark.className} brand-mark-img shrink-0 object-contain ${size === "sm" ? "" : "rounded-md"}`}
         />
       ) : null}
       {showWord ? (
-        <Image
-          src="/brand/fretfind-logo.png"
-          alt="FretFind"
-          width={789}
-          height={231}
-          priority={size === "hero" || size === "sm"}
-          className={`${word.className} object-contain object-left`}
-        />
+        <>
+          <Image
+            src={word.dark}
+            alt="FretFind"
+            width={word.width}
+            height={word.height}
+            priority={size === "hero" || size === "sm"}
+            className={`${word.className} brand-wordmark-on-dark object-contain object-left`}
+          />
+          <Image
+            src={word.light}
+            alt="FretFind"
+            width={word.width}
+            height={word.height}
+            priority={size === "hero" || size === "sm"}
+            className={`${word.className} brand-wordmark-on-light object-contain object-left`}
+          />
+        </>
       ) : null}
     </span>
   );

@@ -8,7 +8,7 @@ export const THEMES = [
   },
   {
     id: "gruvbox-dark",
-    label: "Gruvbox Dark",
+    label: "Dark",
     scheme: "dark",
   },
 ] as const;
