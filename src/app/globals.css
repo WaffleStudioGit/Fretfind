@@ -69,7 +69,7 @@
   --shadow: 0 1px 0 rgba(28, 25, 23, 0.06);
   --shadow-soft: 0 1px 2px rgba(28, 25, 23, 0.05);
   --control-fg: #fffdf8;
-  --brand-filter: brightness(0.18) sepia(0.55) saturate(2.4) hue-rotate(-6deg);
+  --brand-filter: none;
 
   --background: var(--bg);
   --foreground: var(--fg);
@@ -164,9 +164,45 @@ a {
   border-radius: 0;
 }
 
-/* Concept-01 cream/orange wordmark image in header (PNG + SVG companion). */
+/* Higher specificity than .brand-home img so the inactive theme wordmark stays hidden. */
+.brand-home img.brand-wordmark-on-light {
+  display: none;
+}
+
+[data-theme="light"] .brand-home img.brand-wordmark-on-dark {
+  display: none;
+}
+
+[data-theme="light"] .brand-home img.brand-wordmark-on-light {
+  display: block;
+}
+
+/* Concept-01 cream/orange wordmark image in header (PNG + SVG companion).
+   Integer 28px height keeps the mark on whole CSS pixels (1.55rem was 24.8px). */
 .brand-wordmark-img {
   display: block;
+  height: 28px;
+  width: 96px;
+  filter: none;
+  transform: none;
+  image-rendering: auto;
+}
+
+.brand-wordmark-on-light {
+  display: none;
+}
+
+[data-theme="light"] .brand-wordmark-on-dark {
+  display: none;
+}
+
+[data-theme="light"] .brand-wordmark-on-light {
+  display: block;
+}
+
+.brand-mark-img {
+  filter: none;
+  transform: none;
 }
 
 /* Top chrome: FIXED (not sticky). Sticky + padding-top still rubber-bands under the
@@ -196,6 +232,12 @@ a {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   filter: none;
+  align-items: center;
+}
+
+.site-header .brand-wordmark-img {
+  height: 28px;
+  width: 96px;
 }
 
 /* Flow spacer matching fixed header height (inner row + safe-area + extra pad) */
@@ -316,6 +358,18 @@ a {
   animation: rise-in 700ms ease both;
 }
 
+.hero-brand .brand-wordmark-img {
+  height: 48px;
+  width: 164px;
+}
+
+@media (min-width: 768px) {
+  .hero-brand .brand-wordmark-img {
+    height: 68px;
+    width: 232px;
+  }
+}
+
 .hero-search {
   animation: rise-in 900ms ease both;
 }
@@ -331,7 +385,8 @@ a {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    /* none, not translateY(0): leftover transforms keep a compositor layer and soften logos */
+    transform: none;
   }
 }
 
@@ -396,9 +451,32 @@ a {
   outline: none;
 }
 
-/* Theme remaps for concept-01 wordmark / FF marks (cream → dark on light theme). */
+.theme-toggle {
+  appearance: none;
+  min-width: 3.35rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--fg-dim);
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  color: var(--fg);
+  border-color: var(--accent);
+  outline: none;
+}
+
+/* Wordmark / FF marks stay unfiltered so light-theme ink assets stay sharp. */
 [data-brand-slot="logo"] img {
-  filter: var(--brand-filter, none);
+  filter: none;
+  transform: none;
 }
 
 .sr-only {

@@ -4,14 +4,16 @@ import { useEffect, useState } from "react";
 import {
   DEFAULT_THEME,
   THEME_STORAGE_KEY,
-  THEMES,
-  isThemeId,
   resolveThemeId,
   type ThemeId,
 } from "@/lib/themes";
 
 function applyTheme(theme: ThemeId) {
   document.documentElement.setAttribute("data-theme", theme);
+}
+
+function visibleLabel(theme: ThemeId) {
+  return theme === "light" ? "Light" : "Dark";
 }
 
 export function ThemeSwitcher() {
@@ -29,30 +31,26 @@ export function ThemeSwitcher() {
     setReady(true);
   }, []);
 
-  function onChange(value: string) {
-    if (!isThemeId(value)) return;
-    setTheme(value);
-    applyTheme(value);
-    window.localStorage.setItem(THEME_STORAGE_KEY, value);
+  function toggle() {
+    const next: ThemeId = theme === "light" ? "gruvbox-dark" : "light";
+    setTheme(next);
+    applyTheme(next);
+    window.localStorage.setItem(THEME_STORAGE_KEY, next);
   }
 
+  const label = visibleLabel(theme);
+
   return (
-    <label className="inline-flex items-center gap-1.5">
-      <span className="sr-only">Color theme</span>
-      <select
-        className="theme-select"
-        value={theme}
-        onChange={(e) => onChange(e.target.value)}
-        aria-label="Color theme"
-        suppressHydrationWarning
-        data-ready={ready ? "true" : "false"}
-      >
-        {THEMES.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <button
+      type="button"
+      className="theme-toggle"
+      onClick={toggle}
+      aria-label={`Color theme: ${label}. Switch to ${theme === "light" ? "Dark" : "Light"}`}
+      aria-pressed={theme !== "light"}
+      suppressHydrationWarning
+      data-ready={ready ? "true" : "false"}
+    >
+      {label}
+    </button>
   );
 }
