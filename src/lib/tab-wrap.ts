@@ -121,8 +121,8 @@ export function wrapStaffSystems(
 ): TabSystem[] {
   if (staffLines.length === 0) return [];
 
-  // Leave headroom for string label (e|) and padding so estimate misses don't overflow
-  const cols = Math.max(10, Math.floor(maxContentCols) - 2);
+  // Caller already measured the drawable columns; keep a small floor only.
+  const cols = Math.max(10, Math.floor(maxContentCols));
   const bodies = staffLines.map((line) => {
     const t = line.trimEnd();
     const pipe = t.indexOf("|");
@@ -237,6 +237,15 @@ export function measureMonoColumns(
   return Math.max(12, Math.floor(width / charW) - 4);
 }
 
+function isPlayLyricLine(line: string): boolean {
+  const t = line.trim();
+  if (!t || isStaffLine(t) || isChordCueLine(t)) return false;
+  if (/^(tuning|difficulty|key chords|solo guitar|pattern:|count:|feel:|strum:)/i.test(t)) {
+    return false;
+  }
+  return /[a-z]/i.test(t) && /\s/.test(t);
+}
+
 /** Merge sheet sections into one continuous play line list (no separate blocks). */
 export function mergeSectionsToPlayLines(
   sections: { name: string; lines: string[] }[],
@@ -244,6 +253,7 @@ export function mergeSectionsToPlayLines(
 ): string[] {
   const includeOverview = options?.includeOverview ?? false;
   const out: string[] = [];
+  const seenLyrics = new Set<string>();
 
   for (const section of sections) {
     const name = section.name.trim();
@@ -255,6 +265,11 @@ export function mergeSectionsToPlayLines(
     }
     for (const line of section.lines) {
       if (/^— .+ —$/.test(line.trim())) continue;
+      if (isPlayLyricLine(line)) {
+        const key = line.trim().toLowerCase().replace(/\s+/g, " ");
+        if (seenLyrics.has(key)) continue;
+        seenLyrics.add(key);
+      }
       out.push(line);
     }
   }

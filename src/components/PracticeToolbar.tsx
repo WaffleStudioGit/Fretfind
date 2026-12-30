@@ -29,8 +29,6 @@ type Props = {
   onMetroRunning: (running: boolean) => void;
   viewMode: ViewMode;
   onViewMode: (mode: ViewMode) => void;
-  sheetMode: SheetMode;
-  onSheetMode: (mode: SheetMode) => void;
   lefty: boolean;
   onLefty: (next: boolean) => void;
   stage: boolean;
@@ -59,8 +57,6 @@ export function PracticeToolbar({
   onMetroRunning,
   viewMode,
   onViewMode,
-  sheetMode,
-  onSheetMode,
   lefty,
   onLefty,
   stage,
@@ -144,25 +140,6 @@ export function PracticeToolbar({
         </div>
 
         <div className="toolbar-group">
-          <span className="toolbar-label">Sheet</span>
-          {(
-            [
-              ["tabs", "Tabs"],
-              ["notes", "Notes"],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              className={`tool-btn tool-btn-sm ${sheetMode === id ? "tool-btn-active" : ""}`}
-              onClick={() => onSheetMode(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div className="toolbar-group">
           <span className="toolbar-label">View</span>
           {(
             [
@@ -216,24 +193,27 @@ export function PracticeToolbar({
         </div>
       </div>
 
-      <div className="mt-2 flex min-w-0 flex-col gap-2 border-t border-[var(--border)] pt-2">
-        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <Metronome
-            className="metro-compact"
-            bpm={bpm}
-            onBpm={onBpm}
-            running={metroRunning}
-            onRunning={onMetroRunning}
-          />
-          <TuningTones tuning={tuningMidi} />
+      <details className="practice-tools mt-2 border-t border-[var(--border)] pt-2">
+        <summary className="practice-tools-summary">Practice tools</summary>
+        <div className="mt-2 flex min-w-0 flex-col gap-2.5">
+          <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <Metronome
+              className="metro-compact"
+              bpm={bpm}
+              onBpm={onBpm}
+              running={metroRunning}
+              onRunning={onMetroRunning}
+            />
+            <TuningTones tuning={tuningMidi} />
+          </div>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+            <PitchTuner compact />
+            <RhythmTap onBpm={onBpm} />
+            <SpeedTrainer bpm={bpm} onBpm={onBpm} running={metroRunning} />
+            <FollowPlayhead bpm={bpm} metroRunning={metroRunning} enabled={followEnabled} />
+          </div>
         </div>
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-          <PitchTuner compact />
-          <RhythmTap onBpm={onBpm} />
-          <SpeedTrainer bpm={bpm} onBpm={onBpm} running={metroRunning} />
-          <FollowPlayhead bpm={bpm} metroRunning={metroRunning} enabled={followEnabled} />
-        </div>
-      </div>
+      </details>
     </div>
   );
 }

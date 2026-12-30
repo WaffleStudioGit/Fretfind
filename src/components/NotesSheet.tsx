@@ -27,30 +27,51 @@ type Props = {
   offset?: number;
 };
 
+function splitNoteBars(tokens: NoteToken[]): NoteToken[][] {
+  const bars: NoteToken[][] = [];
+  let row: NoteToken[] = [];
+  for (const token of tokens) {
+    if (token.kind === "rest") continue;
+    if (token.kind === "bar") {
+      if (row.length) bars.push(row);
+      row = [];
+      continue;
+    }
+    row.push(token);
+  }
+  if (row.length) bars.push(row);
+
+  // Unbarred practice lines still need short, readable groups.
+  const grouped: NoteToken[][] = [];
+  for (const bar of bars) {
+    if (bar.length <= 8) {
+      grouped.push(bar);
+      continue;
+    }
+    for (let i = 0; i < bar.length; i += 8) {
+      grouped.push(bar.slice(i, i + 8));
+    }
+  }
+  return grouped;
+}
+
 function TokenRow({ tokens }: { tokens: NoteToken[] }) {
   return (
     <div className="notes-token-row">
-      {tokens.map((token, i) => {
-        if (token.kind === "bar") {
-          return (
-            <span key={`b-${i}`} className="notes-bar">
-              |
-            </span>
-          );
-        }
-        if (token.kind === "rest") {
-          return (
-            <span key={`r-${i}`} className="notes-rest">
-              ·
-            </span>
-          );
-        }
-        return (
-          <span key={`n-${i}`} className="notes-name">
-            {token.text}
+      {tokens.map((token, i) =>
+        token.kind === "note" ? (
+          <span
+            key={`n-${i}`}
+            className={`notes-name ${token.text.includes(" ") ? "is-chord" : ""}`}
+          >
+            {token.text.includes(" ")
+              ? token.text.split(" ").map((name, nameIdx) => (
+                  <span key={`${name}-${nameIdx}`}>{name}</span>
+                ))
+              : token.text}
           </span>
-        );
-      })}
+        ) : null,
+      )}
     </div>
   );
 }
@@ -89,7 +110,10 @@ export function NotesSheet({ lines, fontSize, tuning, offset = 0 }: Props) {
       className={`notes-sheet px-3 py-3 sm:px-4 ${FONT_CLASS[fontSize]}`}
     >
       {systems.map((system, idx) => {
-        const rows = wrapNoteTokens(system.tokens, cols);
+        const bars = splitNoteBars(system.tokens);
+        const barsBefore = systems
+          .slice(0, idx)
+          .reduce((sum, prev) => sum + splitNoteBars(prev.tokens).length, 0);
         return (
           <div key={`notes-sys-${idx}`} className="notes-system">
             {system.lyrics.map((line, i) => (
@@ -98,10 +122,19 @@ export function NotesSheet({ lines, fontSize, tuning, offset = 0 }: Props) {
               </p>
             ))}
             {system.chords.length > 0 && system.lyrics.length === 0 && (
-              <p className="notes-chords">{system.chords.join("  ")}</p>
+              <p className="notes-chords">{system.chords.join("   ")}</p>
             )}
-            {rows.map((row, rIdx) => (
-              <TokenRow key={`row-${idx}-${rIdx}`} tokens={row} />
+            {bars.map((bar, barIdx) => (
+              <div key={`bar-${idx}-${barIdx}`} className="notes-bar-block">
+                <span className="notes-bar-index" aria-hidden="true">
+                  {barsBefore + barIdx + 1}
+                </span>
+                <div className="notes-bar-rows">
+                  {wrapNoteTokens(bar, cols).map((row, rIdx) => (
+                    <TokenRow key={`row-${idx}-${barIdx}-${rIdx}`} tokens={row} />
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         );
