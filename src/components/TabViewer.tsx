@@ -40,6 +40,19 @@ function isLikelyFingerName(n: string) {
   return n.includes("tab") || n.includes("pattern");
 }
 
+/** Scroll the reading controls under the header, even when the bar is already sticky. */
+function scrollSheetModeIntoView() {
+  const bar = document.querySelector(".sheet-mode-bar");
+  if (!(bar instanceof HTMLElement)) return;
+  const header = document.querySelector(".site-header");
+  const headerH = header instanceof HTMLElement ? header.getBoundingClientRect().height : 0;
+  const previous = bar.style.position;
+  bar.style.position = "static";
+  const top = bar.getBoundingClientRect().top + window.scrollY;
+  bar.style.position = previous;
+  window.scrollTo({ top: Math.max(0, top - headerH), behavior: "auto" });
+}
+
 export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Props) {
   const solo = tab.tracks[0];
   const tuning = solo ? formatTuning(solo.tuning) : "Standard (E A D G B E)";
@@ -63,6 +76,7 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
   const [loopSection, setLoopSection] = useState<string | null>(null);
   const scrollRef = useRef<number | null>(null);
   const hydrated = useRef(false);
+  const sheetModeReady = useRef(false);
 
   useEffect(() => {
     if (hydrated.current || typeof window === "undefined") return;
@@ -87,6 +101,15 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
     document.documentElement.classList.toggle("stage-mode", stage);
     return () => document.documentElement.classList.remove("stage-mode");
   }, [stage]);
+
+  useEffect(() => {
+    if (!sheetModeReady.current) {
+      sheetModeReady.current = true;
+      return;
+    }
+    const frame = window.requestAnimationFrame(() => scrollSheetModeIntoView());
+    return () => window.cancelAnimationFrame(frame);
+  }, [sheetMode]);
 
   const offset = semitones + capo;
   const chords = useMemo(
@@ -308,8 +331,6 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         onMetroRunning={setMetroRunning}
         viewMode={viewMode}
         onViewMode={setViewMode}
-        sheetMode={sheetMode}
-        onSheetMode={setSheetMode}
         lefty={lefty}
         onLefty={setLefty}
         stage={stage}
@@ -358,38 +379,6 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         )}
       </aside>
 
-      {playLines.length > 0 && (
-        <div className="sheet-mode-bar print:hidden" role="tablist" aria-label="Sheet view">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={sheetMode === "tabs"}
-            className={`sheet-mode-btn ${sheetMode === "tabs" ? "is-active" : ""}`}
-            onClick={() => {
-              setSheetMode("tabs");
-              document.querySelector(".tab-section-play")?.scrollIntoView({ block: "start" });
-            }}
-          >
-            Tabs
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={sheetMode === "notes"}
-            className={`sheet-mode-btn ${sheetMode === "notes" ? "is-active" : ""}`}
-            onClick={() => {
-              setSheetMode("notes");
-              document.querySelector(".tab-section-play")?.scrollIntoView({ block: "start" });
-            }}
-          >
-            Notes
-          </button>
-          <p className="sheet-mode-hint">
-            {sheetMode === "notes" ? "Note names and lyrics" : "Six-string tablature"}
-          </p>
-        </div>
-      )}
-
       {voicings.length > 0 && (
         <section className="chord-strip mt-4 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-3 sm:px-3">
           <div className="mb-2 flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--fg-muted)] sm:text-xs">
@@ -413,17 +402,37 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         </section>
       )}
 
-      <div className="mt-4 space-y-3 stage-hide print:hidden">
-        <ProgressionBuilder
-          chords={chords}
-          sections={tab.sections.map((s) => s.name)}
-          loopSection={loopSection}
-          onLoopSection={setLoopSection}
-        />
-        <PracticeNotes songId={tab.id} />
-      </div>
+      {playLines.length > 0 && (
+        <div className="sheet-mode-bar print:hidden" role="tablist" aria-label="Sheet view">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={sheetMode === "tabs"}
+            className={`sheet-mode-btn ${sheetMode === "tabs" ? "is-active" : ""}`}
+            onClick={() => {
+              setSheetMode("tabs");
+            }}
+          >
+            Tabs
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={sheetMode === "notes"}
+            className={`sheet-mode-btn ${sheetMode === "notes" ? "is-active" : ""}`}
+            onClick={() => {
+              setSheetMode("notes");
+            }}
+          >
+            Notes
+          </button>
+          <p className="sheet-mode-hint">
+            {sheetMode === "notes" ? "Note names and lyrics" : "Six-string tablature"}
+          </p>
+        </div>
+      )}
 
-      <div className="mt-6 w-full min-w-0 space-y-4">
+      <div className="mt-3 w-full min-w-0 space-y-4">
         {playLines.length > 0 && (
           <section className="tab-section tab-section-play min-w-0" aria-label={sheetMode === "notes" ? "Notes" : "Tab"}>
             <div className="tab-sheet-frame min-w-0 overflow-x-hidden rounded-md border border-[var(--border-strong)] bg-[var(--bg-deep)]">
@@ -444,6 +453,16 @@ export function TabViewer({ tab, voicings: initialVoicings, saved = false }: Pro
         {tab.attribution && (
           <p className="text-xs leading-relaxed text-[var(--fg-muted)]">{tab.attribution}</p>
         )}
+      </div>
+
+      <div className="mt-4 space-y-3 stage-hide print:hidden">
+        <ProgressionBuilder
+          chords={chords}
+          sections={tab.sections.map((s) => s.name)}
+          loopSection={loopSection}
+          onLoopSection={setLoopSection}
+        />
+        <PracticeNotes songId={tab.id} />
       </div>
 
       <div className="mt-6 stage-hide print:hidden">

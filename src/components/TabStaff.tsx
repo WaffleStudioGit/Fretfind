@@ -5,6 +5,7 @@ import type { FontSize } from "./PracticeToolbar";
 import { parseDrawnStaff } from "@/lib/tab-draw";
 import {
   estimateMonoColumns,
+  isChordCueLine,
   isStaffLine,
   partitionStaffBlocks,
   wrapStaffSystems,
@@ -59,8 +60,19 @@ function measureDrawnTabColumns(container: HTMLElement, fontSizePx: number): num
   container.removeChild(probe);
 
   const charW = probeWidth > 0 ? probeWidth / 20 : fontSizePx * 0.62;
-  // Label + nut + a little slack so six-string systems stay inside the sheet.
-  return Math.max(12, Math.floor((width - charW * 3.2) / charW));
+  // String label + nut, then one column of slack so the last fret stays inside.
+  return Math.max(12, Math.floor((width - charW * 2.4) / charW) - 1);
+}
+
+function leadLineClass(line: string): string {
+  const t = line.trim();
+  if (isChordCueLine(t)) return "tab-lead-line is-chord";
+  if (/[a-z]/i.test(t) && /\s/.test(t)) return "tab-lead-line is-lyric";
+  return "tab-lead-line";
+}
+
+function leadLineText(line: string): string {
+  return isChordCueLine(line) ? line.replace(/\s+$/, "") : line.trim();
 }
 
 function RealTabSystem({ staff, cues }: { staff: string[]; cues: string[] }) {
@@ -80,7 +92,6 @@ function RealTabSystem({ staff, cues }: { staff: string[]; cues: string[] }) {
       {cues.length > 0 && (
         <div
           className="real-tab-cues font-[family-name:var(--font-mono)]"
-          style={{ width: `calc(1.6ch + ${widthCh}ch)` }}
         >
           {cues.map((cue, i) => (
             <div key={`cue-${i}`} className="real-tab-cue">
@@ -96,7 +107,10 @@ function RealTabSystem({ staff, cues }: { staff: string[]; cues: string[] }) {
             <span className="real-tab-nut" aria-hidden="true">
               |
             </span>
-            <div className="real-tab-line" style={{ width: `${widthCh}ch` }}>
+            <div
+              className="real-tab-line"
+              style={{ minWidth: `${widthCh}ch` }}
+            >
               {drawn.bars.map((bar) => (
                 <span
                   key={`bar-${stringIdx}-${bar}`}
@@ -161,7 +175,7 @@ function VerticalStaff({
       {blocks.map((block, blockIdx) => {
         const systems =
           block.staff.length >= 4
-            ? wrapStaffSystems(block.staff, block.cues, cols + 2)
+            ? wrapStaffSystems(block.staff, block.cues, cols)
             : block.staff.length > 0
               ? [{ cues: block.cues, staff: block.staff }]
               : [];
@@ -173,8 +187,8 @@ function VerticalStaff({
                 {block.lead
                   .filter((l) => !/^— .+ —$/.test(l.trim()))
                   .map((l, i) => (
-                    <p key={`lead-${blockIdx}-${i}`} className="tab-lead-line">
-                      {l}
+                    <p key={`lead-${blockIdx}-${i}`} className={leadLineClass(l)}>
+                      {leadLineText(l)}
                     </p>
                   ))}
               </div>
@@ -221,8 +235,8 @@ function VerticalStaff({
                 {block.trail
                   .filter((l) => !/^— .+ —$/.test(l.trim()))
                   .map((l, i) => (
-                    <p key={`trail-${blockIdx}-${i}`} className="tab-trail-line">
-                      {l}
+                    <p key={`trail-${blockIdx}-${i}`} className={leadLineClass(l)}>
+                      {leadLineText(l)}
                     </p>
                   ))}
               </div>

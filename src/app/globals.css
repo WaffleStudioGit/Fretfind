@@ -262,11 +262,12 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem 0.55rem;
-  margin-top: 1rem;
+  margin-top: 0.85rem;
   padding: 0.45rem 0.15rem 0.55rem;
   background: var(--bg);
   top: calc(2.75rem + var(--header-clear-extra) + constant(safe-area-inset-top));
   top: calc(2.75rem + var(--header-clear-extra) + env(safe-area-inset-top, 0px));
+  scroll-margin-top: calc(2.75rem + var(--header-clear-extra) + env(safe-area-inset-top, 0px));
 }
 
 .sheet-mode-btn {
@@ -299,6 +300,8 @@ a {
 
 .tab-section-play {
   scroll-margin-top: calc(2.75rem + 3.1rem + var(--header-clear-extra) + env(safe-area-inset-top, 0px));
+  scroll-margin-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 640px) {
@@ -315,6 +318,7 @@ a {
   .sheet-mode-bar {
     top: calc(3rem + var(--header-clear-extra) + constant(safe-area-inset-top));
     top: calc(3rem + var(--header-clear-extra) + env(safe-area-inset-top, 0px));
+    scroll-margin-top: calc(3rem + var(--header-clear-extra) + env(safe-area-inset-top, 0px));
   }
 }
 
@@ -381,7 +385,7 @@ a {
 .toolbar-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0.45rem 0.75rem;
+  gap: 0.55rem 0.75rem;
 }
 
 @media (min-width: 480px) {
@@ -682,6 +686,34 @@ a {
 }
 
 .notes-system {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding-bottom: 0.55rem;
+}
+
+.notes-bar-block {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  gap: 0.35rem 0.45rem;
+  align-items: start;
+  min-width: 0;
+  padding: 0.15rem 0 0.2rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.notes-bar-index {
+  padding-top: 0.38rem;
+  color: var(--fg-dim);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: right;
+}
+
+.notes-bar-rows {
   min-width: 0;
 }
 
@@ -707,17 +739,31 @@ a {
 .notes-token-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.28rem 0.45rem;
+  align-items: center;
+  gap: 0.38rem 0.55rem;
   min-width: 0;
+  padding: 0.28rem 0 0.34rem;
   font-family: var(--font-mono), ui-monospace, monospace;
   letter-spacing: 0.02em;
-  line-height: 1.7;
+  line-height: 1.45;
 }
 
 .notes-name {
   color: var(--accent-hot);
   font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: 0.06em;
+}
+
+.notes-name.is-chord {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28em;
+  padding: 0.14rem 0.42rem 0.12rem;
+  border-radius: 0.28rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border));
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg-deep));
+  letter-spacing: 0.03em;
 }
 
 .notes-bar {
@@ -776,7 +822,7 @@ a {
 .tab-staff-vertical {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.45rem;
   min-width: 0;
   max-width: 100%;
 }
@@ -784,13 +830,14 @@ a {
 .tab-block {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 1rem;
 }
 
 .tab-system {
   min-width: 0;
   max-width: 100%;
   overflow-x: hidden;
+  padding-bottom: 0.2rem;
 }
 
 .tab-cues-inline {
@@ -818,13 +865,14 @@ a {
 }
 
 .real-tab-cues {
-  margin: 0 0 0.2rem 1.55ch;
+  margin: 0 0 0.28rem 1.55ch;
   color: var(--yellow);
   font-size: 0.82em;
   font-weight: 600;
   letter-spacing: 0;
   white-space: pre;
   overflow: hidden;
+  max-width: calc(100% - 1.55ch);
 }
 
 .real-tab-cue {
@@ -835,12 +883,13 @@ a {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  width: 100%;
 }
 
 .real-tab-row {
   display: flex;
   align-items: center;
-  min-height: 1.38em;
+  min-height: 1.48em;
   line-height: 1;
 }
 
@@ -861,8 +910,9 @@ a {
 
 .real-tab-line {
   position: relative;
-  flex: 0 0 auto;
-  height: 1.38em;
+  flex: 1 1 auto;
+  height: 1.48em;
+  min-width: 0;
   max-width: 100%;
 }
 
@@ -914,10 +964,35 @@ a {
 .tab-trail-line {
   margin: 0;
   color: var(--fg-muted);
-  font-size: 0.85em;
+  font-size: 0.9em;
+  line-height: 1.45;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+.tab-lead-line.is-lyric,
+.tab-trail-line.is-lyric {
+  color: var(--fg);
+  font-size: 0.98em;
+  font-weight: 600;
+}
+
+.tab-lead-line.is-chord,
+.tab-trail-line.is-chord {
+  margin-top: 0.45rem;
+  color: var(--yellow);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.82em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.tab-lead-line.is-lyric + .tab-lead-line.is-chord,
+.tab-trail-line.is-lyric + .tab-trail-line.is-chord {
+  margin-top: 0.7rem;
 }
 
 .tab-inline-marker {
@@ -977,15 +1052,15 @@ a {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  overflow-x: hidden;
 }
 
 .chord-strip-inner {
   display: flex;
-  width: max-content;
-  max-width: none;
-  gap: 0.85rem;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 100%;
+  gap: 0.65rem;
   padding-bottom: 0.2rem;
 }
 
@@ -1003,6 +1078,43 @@ a {
 
 .tab-toolbar {
   gap: 0.75rem;
+}
+
+.practice-tools-summary {
+  cursor: pointer;
+  min-height: 2.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--fg);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  list-style: none;
+}
+
+.practice-tools-summary::-webkit-details-marker {
+  display: none;
+}
+
+.practice-tools-summary::after {
+  content: "Show";
+  color: var(--fg-muted);
+  font-weight: 600;
+}
+
+.practice-tools[open] .practice-tools-summary::after {
+  content: "Hide";
+}
+
+@media (min-width: 768px) {
+  .practice-tools-summary {
+    display: none;
+  }
+
+  .practice-tools:not([open]) > :not(summary) {
+    display: flex;
+  }
 }
 
 .mobile-bottom-nav {
@@ -1075,9 +1187,39 @@ a {
 }
 
 @media (max-width: 767px) {
+  html {
+    scroll-padding-top: calc(2.75rem + 3.2rem + var(--header-clear-extra) + env(safe-area-inset-top, 0px));
+    scroll-padding-bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
   /* Nav content + chrome + home indicator — keep last cards fully clear */
   .app-main {
+    padding-bottom: calc(7.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .tab-viewer {
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .tab-toolbar .tool-btn-sm {
+    min-height: 2.2rem;
+    padding: 0.42rem 0.64rem;
+  }
+
+  .toolbar-grid {
+    gap: 0.7rem 0.75rem;
+  }
+
+  .toolbar-group {
+    gap: 0.45rem;
+  }
+
+  .tab-section-play {
     padding-bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .sheet-mode-bar {
+    box-shadow: 0 8px 0 var(--bg);
   }
 
   .app-footer {

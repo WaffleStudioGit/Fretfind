@@ -33,6 +33,33 @@ function isLyricLine(line: string): boolean {
   return /[a-z]/i.test(t) && /\s/.test(t);
 }
 
+function staffTokens(
+  staff: string[],
+  tuning: number[],
+  offset: number,
+): NoteToken[] {
+  const tokens: NoteToken[] = [];
+  if (staff.length < 4) return tokens;
+  const { bodies, length } = staffBodies(staff);
+  let col = 0;
+  while (col < length) {
+    const ch = bodies[0]?.[col] ?? bodies.find((b) => b[col] != null)?.[col];
+    if (ch === "|") {
+      tokens.push({ kind: "bar" });
+      col += 1;
+      continue;
+    }
+    const hit = columnNotes(bodies, col, tuning, offset);
+    if (hit) {
+      tokens.push({ kind: "note", text: hit.notes.join(" ") });
+      col += hit.skip;
+      continue;
+    }
+    col += 1;
+  }
+  return tokens;
+}
+
 function staffBodies(staff: string[]): { bodies: string[]; length: number } {
   const bodies = staff.map((line) => {
     const t = line.trimEnd();
@@ -98,33 +125,7 @@ export function playLinesToNoteSystems(
   for (const block of blocks) {
     const lyrics = [...block.lead, ...block.trail].filter(isLyricLine);
     const chords = block.cues.map((c) => c.trim()).filter(Boolean);
-    const tokens: NoteToken[] = [];
-
-    if (block.staff.length >= 4) {
-      const { bodies, length } = staffBodies(block.staff);
-      let col = 0;
-      let pendingRest = false;
-      while (col < length) {
-        const ch = bodies[0]?.[col] ?? bodies.find((b) => b[col] != null)?.[col];
-        if (ch === "|") {
-          if (pendingRest && tokens.length > 0) tokens.push({ kind: "rest" });
-          pendingRest = false;
-          tokens.push({ kind: "bar" });
-          col += 1;
-          continue;
-        }
-        const hit = columnNotes(bodies, col, tuning, offset);
-        if (hit) {
-          if (pendingRest && tokens.length > 0) tokens.push({ kind: "rest" });
-          pendingRest = false;
-          tokens.push({ kind: "note", text: hit.notes.join(" ") });
-          col += hit.skip;
-          continue;
-        }
-        pendingRest = true;
-        col += 1;
-      }
-    }
+    const tokens = staffTokens(block.staff, tuning, offset);
 
     if (tokens.length === 0 && lyrics.length === 0 && chords.length === 0) continue;
     systems.push({ lyrics, chords, tokens });
